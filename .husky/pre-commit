@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Pre-commit hook to warn about unsynced .tmp tasks
+
+# Check if .tmp/tasks exists and has content
+TASKS_DIR=".tmp/tasks"
+
+if [ -d "$TASKS_DIR" ]; then
+    # Count task directories (excluding 'completed')
+    TASK_COUNT=$(find "$TASKS_DIR" -maxdepth 1 -type d ! -name 'tasks' ! -name 'completed' ! -name '.' | wc -l)
+    
+    if [ "$TASK_COUNT" -gt 0 ]; then
+        echo ""
+        echo "⚠️  Warning: You have $TASK_COUNT task(s) in .tmp/tasks/ that may not be synced to backlog.md"
+        echo ""
+        
+        # Check if any have backlog_ref
+        UNSYNCED=0
+        for task_dir in "$TASKS_DIR"/*/; do
+            if [ -d "$task_dir" ] && [ "$(basename "$task_dir")" != "completed" ]; then
+                if [ -f "$task_dir/task.json" ]; then
+                    if ! grep -q "backlog_ref" "$task_dir/task.json" 2>/dev/null; then
+                        UNSYNCED=$((UNSYNCED + 1))
+                    fi
+                fi
+            fi
+        done
+        
+        if [ "$UNSYNCED" -gt 0 ]; then
+            echo "   $UNSYNCED task(s) are NOT synced to backlog.md"
+            echo ""
+            echo "   To sync, run:"
+            echo "   bash .opencode/skills/task-management/router.sh sync"
+            echo ""
+            echo "   To bypass this warning, use --no-verify (not recommended)"
+            echo ""
+            read -p "   Continue with commit? (y/n) " -n 1 -r
+            echo ""
+            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+                echo "   Commit aborted."
+                exit 1
+            fi
+        fi
+    fi
+fi

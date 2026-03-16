@@ -50,6 +50,7 @@ interface Task {
   completed_count: number;
   created_at: string;
   completed_at: string | null;
+  backlog_ref?: string;  // Reference to backlog.md task ID
 }
 
 interface Subtask {
@@ -104,6 +105,100 @@ function saveSubtask(feature: string, subtask: Subtask): void {
 function saveTask(feature: string, task: Task): void {
   const taskPath = path.join(TASKS_DIR, feature, 'task.json');
   fs.writeFileSync(taskPath, JSON.stringify(task, null, 2));
+}
+
+// Sync tasks to backlog.md
+function cmdSync(feature?: string, options: { dryRun?: boolean; force?: boolean } = {}): void {
+  const { dryRun = false, force = false } = options;
+  const features = feature ? [feature] : getFeatureDirs();
+  
+  if (features.length === 0) {
+    console.log('No tasks found to sync.');
+    return;
+  }
+
+  console.log(`\n📋 Syncing tasks to backlog.md...\n`);
+  
+  if (dryRun) {
+    console.log('🔍 DRY RUN - No changes will be made\n');
+  }
+
+  let synced = 0;
+  let skipped = 0;
+  let errors = 0;
+
+  for (const f of features) {
+    const task = loadTask(f);
+    
+    if (!task) {
+      console.log(`⚠️  [${f}] - No task.json found, skipping`);
+      errors++;
+      continue;
+    }
+
+    // Skip if already has backlog_ref and not forcing
+    if (task.backlog_ref && !force) {
+      console.log(`✓ [${f}] - Already synced (backlog_ref: ${task.backlog_ref})`);
+      skipped++;
+      continue;
+    }
+
+    if (dryRun) {
+      console.log(`🔍 [${f}] - Would sync to backlog:`);
+      console.log(`   Title: ${task.name}`);
+      console.log(`   Objective: ${task.objective.substring(0, 80)}...`);
+      const subtasks = loadSubtasks(f);
+      console.log(`   Subtasks: ${subtasks.length}`);
+      console.log('');
+      continue;
+    }
+
+    // Build backlog task create command
+    const title = task.name;
+    const desc = task.objective;
+    const labels = f;
+    const acArgs = task.exit_criteria.map(ec => `--ac "${ec}"`).join(' ');
+    
+    const cmd = `npx backlog task create "${title}" -d "${desc}" -l ${labels} ${acArgs} --priority high --plain`;
+    
+    console.log(`→ Syncing [${f}] to backlog...`);
+    
+    try {
+      // Execute backlog task create
+      const { execSync } = require('child_process');
+      const output = execSync(cmd, { 
+        cwd: PROJECT_ROOT, 
+        encoding: 'utf-8',
+        stdio: ['pipe', 'pipe', 'pipe']
+      });
+      
+      // Try to extract task ID from output (format: "Created task: TASK-123")
+      const match = output.match(/Created task:\s*(\S+)/);
+      const taskId = match ? match[1] : null;
+      
+      if (taskId) {
+        task.backlog_ref = taskId;
+        saveTask(f, task);
+        console.log(`✓ [${f}] - Synced (backlog_ref: ${taskId})`);
+      } else {
+        console.log(`⚠️  [${f}] - Command ran but couldn't extract task ID`);
+        console.log(`   Output: ${output.substring(0, 100)}`);
+      }
+      synced++;
+    } catch (err: any) {
+      console.log(`❌ [${f}] - Failed to sync: ${err.message}`);
+      errors++;
+    }
+  }
+
+  console.log('\n📊 Sync Summary:');
+  console.log(`   ✓ Synced: ${synced}`);
+  console.log(`   ⊘ Skipped: ${skipped}`);
+  console.log(`   ❌ Errors: ${errors}`);
+  
+  if (dryRun) {
+    console.log('\n💡 Run without --dry-run to actually sync tasks');
+  }
 }
 
 // Commands
@@ -264,6 +359,15 @@ function cmdComplete(feature: string, seq: string, summary: string): void {
   if (summary.length > 200) {
     console.log('Error: Summary must be max 200 characters');
     process.exit(1);
+  }
+
+  // Check if task is synced to backlog
+  const currentTask = loadTask(feature);
+  if (currentTask && !currentTask.backlog_ref) {
+    console.log('\n⚠️  Warning: Task not synced to backlog.md');
+    console.log('   Run: bash .opencode/skills/task-management/router.sh sync');
+    console.log('   Or:  bash .opencode/skills/task-management/router.sh sync ' + feature);
+    console.log('');
   }
 
   const subtasks = loadSubtasks(feature);
@@ -528,6 +632,14 @@ switch (command) {
   case 'validate':
     cmdValidate(args[0]);
     break;
+  case 'sync':
+    {
+      const feature = args[0] && !args[0].startsWith('--') ? args[0] : undefined;
+      const dryRun = args.includes('--dry-run');
+      const force = args.includes('--force');
+      cmdSync(feature, { dryRun, force });
+    }
+    break;
   default:
     console.log(`
 Task Management CLI
@@ -544,10 +656,16 @@ Commands:
   blocked [feature]                 Show blocked tasks and why
   complete <feature> <seq> "summary" Mark task completed with summary
   validate [feature]                Validate JSON files and dependencies
+  sync [feature]                    Sync tasks to backlog.md
+  sync --dry-run                    Preview sync without creating backlog entries
+  sync --force                      Force sync even if backlog_ref exists
 
 Examples:
   npx ts-node task-cli.ts status
   npx ts-node task-cli.ts next my-feature
   npx ts-node task-cli.ts complete my-feature 02 "Implemented auth module"
+  npx ts-node task-cli.ts sync
+  npx ts-node task-cli.ts sync my-feature
+  npx ts-node task-cli.ts sync --dry-run
 `);
 }

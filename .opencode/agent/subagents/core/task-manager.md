@@ -19,6 +19,8 @@ permission:
     "npx ts-node*task-cli*": "allow"
     "mkdir -p .tmp/tasks*": "allow"
     "mv .tmp/tasks*": "allow"
+    "npx backlog task create*": "allow"
+    "bash .opencode/skills/task-management/router.sh sync*": "allow"
   edit:
     "**/*.env*": "deny"
     "**/*.key": "deny"
@@ -301,8 +303,15 @@ WHY THIS MATTERS:
 
            Next available: Run `task-cli.ts next {feature}`
            ```
-      </process>
-      <checkpoint>All JSON files created and validated</checkpoint>
+
+        6. AUTO-SYNC to backlog.md:
+           After creating task files, ALWAYS run the sync command to export tasks to backlog.md:
+           ```bash
+           bash .opencode/skills/task-management/router.sh sync {feature}
+           ```
+           This ensures tasks are visible in backlog.md for team tracking.
+       </process>
+       <checkpoint>All JSON files created and validated</checkpoint>
     </stage>
 
     <stage id="3" name="Verification">

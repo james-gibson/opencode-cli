@@ -14,7 +14,7 @@ MIGRATE_SCRIPT="$SCRIPT_DIR/scripts/migrate-schema.ts"
 show_help() {
   cat << 'HELP'
 📋 Task Management Skill
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Usage: router.sh [COMMAND] [OPTIONS]
 
@@ -26,14 +26,20 @@ COMMANDS:
   blocked [feature]             Show blocked tasks
   complete <feature> <seq> "msg" Mark subtask complete
   validate [feature]            Validate JSON files
-  context <feature>             Show bounded context breakdown
-  contracts <feature>           Show contract dependencies
+  context <feature]             Show bounded context breakdown
+  contracts <feature]           Show contract dependencies
   migrate <feature> [options]   Migrate to enhanced schema
+  sync [feature]               Sync tasks to backlog.md (creates backlog entries)
+  sync --dry-run               Preview sync without creating backlog entries
   help                          Show this help message
 
 MIGRATION OPTIONS:
   --dry-run                     Preview migration changes
   --lines-only                  Add only line-number precision
+
+SYNC OPTIONS:
+  --dry-run                     Preview which tasks would be synced (no changes)
+  --force                       Force sync even if backlog_ref exists
 
 EXAMPLES:
   ./router.sh status
@@ -46,6 +52,9 @@ EXAMPLES:
   ./router.sh contracts my-feature
   ./router.sh migrate my-feature
   ./router.sh migrate my-feature --dry-run
+  ./router.sh sync
+  ./router.sh sync my-feature
+  ./router.sh sync --dry-run
 
 FEATURES:
   ✓ Track progress across all features
@@ -56,6 +65,7 @@ FEATURES:
   ✓ Show bounded context breakdown
   ✓ Show contract dependencies
   ✓ Migrate to enhanced schema
+  ✓ Sync tasks to backlog.md
 
 For more info, see: .opencode/skills/task-management/SKILL.md
 HELP
@@ -100,6 +110,9 @@ PROJECT_ROOT="$(find_project_root)"
 case "$1" in
   migrate)
     cd "$PROJECT_ROOT" && npx ts-node "$MIGRATE_SCRIPT" "$@"
+    ;;
+  sync)
+    cd "$PROJECT_ROOT" && npx ts-node "$CLI_SCRIPT" "$@"
     ;;
   *)
     # Run the task CLI with all arguments
