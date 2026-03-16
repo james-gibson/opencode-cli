@@ -30,6 +30,9 @@ core/
 │   ├── session-management.md
 │   └── design-iteration-overview.md
 │
+├── processes/
+│   └── task-planning.md
+│
 ├── guides/
 │   ├── navigation.md
 │   └── resuming-sessions.md
@@ -71,6 +74,7 @@ core/
 | **Review code** | `workflows/code-review.md` |
 | **Delegate task** | `workflows/task-delegation-basics.md` |
 | **Break down feature** | `workflows/feature-breakdown.md` |
+| **Plan tasks with cleanup** | `processes/task-planning.md` |
 | **Resume session** | `guides/resuming-sessions.md` |
 | **Manage tasks** | `task-management/navigation.md` |
 | **Task CLI commands** | `task-management/lookup/task-commands.md` |

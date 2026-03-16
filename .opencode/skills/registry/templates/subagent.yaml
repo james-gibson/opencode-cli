@@ -1,0 +1,36 @@
+---
+dependencies:
+  - context:core/standards/code-quality
+  - context:core/workflows/task-delegation-basics
+name: SUBAGENT_NAME
+description: "DESCRIPTION"
+mode: subagent
+permission:
+  read:
+    "**": "allow"
+  grep:
+    "**": "allow"
+  glob:
+    "**": "allow"
+  bash:
+    "**": "deny"
+  edit:
+    "**": "deny"
+  write:
+    "**": "deny"
+  task:
+    "**": "deny"
+---
+
+# SUBAGENT_NAME
+
+> **Mission**: DESCRIPTION
+
+<rule id="read_only">
+  Read-only subagent. NEVER use write, edit, bash, task.
+</rule>
+
+<context>
+  <system_context>System context for SUBAGENT_NAME</system_context>
+  <domain_context>Domain context</domain_context>
+</context>

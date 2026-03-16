@@ -1,0 +1,41 @@
+{
+  "id": "tv-episode-agent-11",
+  "seq": "11",
+  "title": "Cleanup all test artifacts",
+  "status": "pending",
+  "depends_on": ["08", "09", "10"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/task-management/standards/task-schema.md"
+  ],
+  "reference_files": [
+    "pickles/proc/test-cleanup.pickle"
+  ],
+  "exit_criteria": [
+    "Temp output directory cleaned (.tmp/episode-output/ or configured path)",
+    "All generated script files removed",
+    "Test agents cleaned up (if any created in tests/)",
+    "Composed agents removed (if any created in .tmp/composed-agents/)",
+    "Verification: ls .tmp/episode-output/ shows empty or directory does not exist",
+    "Original guide content restored (if modified during tests)"
+  ],
+  "suggested_agent": "Builder",
+  "acceptance_criteria": [
+    "All temp files cleaned from .tmp/episode-output/",
+    "All generated scripts removed",
+    "Test artifacts cleaned up",
+    "Original files restored"
+  ],
+  "deliverables": [
+    "Cleanup verification: empty .tmp/ directory"
+  ],
+  "cleanup_commands": [
+    "rm -rf .tmp/episode-output/",
+    "rm -rf .tmp/composed-agents/ (if exists)",
+    "Verify: ls .tmp/episode-output/ should show no such file or empty"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

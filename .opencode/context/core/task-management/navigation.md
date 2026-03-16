@@ -13,6 +13,7 @@
 ```
 core/task-management/
 ├── navigation.md
+├── storage-patterns.md           # When to use .tmp/tasks vs backlog.md
 ├── standards/
 │   ├── task-schema.md           # Base JSON schema (v1.0)
 │   └── enhanced-task-schema.md  # Extended schema (v2.0) - line precision, domain modeling, contracts
@@ -34,6 +35,7 @@ core/task-management/
 | **Split a feature** | `guides/splitting-tasks.md` | ⭐⭐⭐⭐⭐ |
 | **Manage task lifecycle** | `guides/managing-tasks.md` | ⭐⭐⭐⭐ |
 | **Use CLI commands** | `lookup/task-commands.md` | ⭐⭐⭐⭐ |
+| **Storage patterns** | `storage-patterns.md` | ⭐⭐⭐⭐⭐ |
 
 ---
 

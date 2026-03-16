@@ -1,0 +1,38 @@
+{
+  "id": "tv-episode-agent-08",
+  "seq": "08",
+  "title": "Create test cleanup pickle",
+  "status": "pending",
+  "depends_on": ["07"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/task-management/standards/task-schema.md",
+    ".opencode/context/core/pickle/format.md"
+  ],
+  "reference_files": [
+    "tests/integration/tv-episode-agent.feature",
+    "tests/integration/tv-episode-agent-modification.feature"
+  ],
+  "exit_criteria": [
+    "Pickle file exists at pickles/proc/test-cleanup.pickle",
+    "YAML frontmatter valid with id, title, type, status",
+    "Defines what to clean: temp files, composed agents, test agents",
+    "Defines where to clean from: .tmp/episode-output/, agent directories",
+    "Includes verification steps to confirm cleanup worked",
+    "Defines cleanup procedure in implementation notes"
+  ],
+  "suggested_agent": "DocWriter",
+  "acceptance_criteria": [
+    "Pickle created at pickles/proc/test-cleanup.pickle",
+    "Defines what to clean (temp files, composed agents, test agents)",
+    "Defines where to clean from",
+    "Includes verification that cleanup worked"
+  ],
+  "deliverables": [
+    "pickles/proc/test-cleanup.pickle"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

@@ -1,0 +1,36 @@
+---
+dependencies:
+  - context:core/standards/code-quality
+name: AGENT_NAME
+description: "DESCRIPTION"
+mode: subagent
+temperature: 0.3
+permission:
+  read:
+    "**": "allow"
+  grep:
+    "**": "allow"
+  glob:
+    "**": "allow"
+  bash:
+    "**": "deny"
+  edit:
+    "**": "deny"
+  write:
+    "**": "deny"
+  task:
+    "**": "deny"
+---
+
+# AGENT_NAME
+
+> **Mission**: DESCRIPTION
+
+<rule id="read_only">
+  Read-only agent. NEVER use write, edit, bash, task, or any tool besides read, grep, glob.
+</rule>
+
+<context>
+  <system_context>SYSTEM_CONTEXT</system_context>
+  <domain_context>DOMAIN_CONTEXT</domain_context>
+</context>

@@ -172,9 +172,26 @@ function cmdSync(feature?: string, options: { dryRun?: boolean; force?: boolean 
         stdio: ['pipe', 'pipe', 'pipe']
       });
       
-      // Try to extract task ID from output (format: "Created task: TASK-123")
-      const match = output.match(/Created task:\s*(\S+)/);
-      const taskId = match ? match[1] : null;
+      // Try to extract task ID from output
+      // Format 1: "Created task: TASK-123"
+      // Format 2: "File: .../backlog/tasks/OCD-1 - Title.md"
+      // Format 3: "Task OCD-2 - Title"
+      let taskId: string | null = null;
+      
+      const createdMatch = output.match(/Created task:\s*(\S+)/);
+      if (createdMatch) {
+        taskId = createdMatch[1];
+      } else {
+        const fileMatch = output.match(/File:.*\/([A-Za-z]+-\d+)\s*-/);
+        if (fileMatch) {
+          taskId = fileMatch[1];
+        } else {
+          const taskMatch = output.match(/Task\s+([A-Za-z]+-\d+)\s*-/);
+          if (taskMatch) {
+            taskId = taskMatch[1];
+          }
+        }
+      }
       
       if (taskId) {
         task.backlog_ref = taskId;
@@ -613,7 +630,7 @@ switch (command) {
     cmdParallel(args[0]);
     break;
   case 'deps':
-    if (args.length < 2) {
+    if (args.length < 2 || !args[0] || !args[1]) {
       console.log('Usage: deps <feature> <seq>');
       process.exit(1);
     }
@@ -623,7 +640,7 @@ switch (command) {
     cmdBlocked(args[0]);
     break;
   case 'complete':
-    if (args.length < 3) {
+    if (args.length < 3 || !args[0] || !args[1]) {
       console.log('Usage: complete <feature> <seq> "summary"');
       process.exit(1);
     }

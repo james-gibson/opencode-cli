@@ -1,0 +1,38 @@
+---
+name: SKILL_NAME
+description: DESCRIPTION
+version: 1.0.0
+author: opencode
+type: skill
+category: development
+tags:
+  - skill
+  - custom
+---
+
+# SKILL_NAME
+
+> **Purpose**: DESCRIPTION
+
+---
+
+## What I Do
+
+Brief description of what this skill does.
+
+---
+
+## How to Use Me
+
+```bash
+bash .opencode/skills/SKILL_NAME/router.sh command
+```
+
+---
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `command1` | Description |
+| `command2 | Description |

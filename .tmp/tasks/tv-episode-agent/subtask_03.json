@@ -1,0 +1,33 @@
+{
+  "id": "tv-episode-agent-03",
+  "seq": "03",
+  "title": "Register plan command in registry.json",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/task-management/standards/task-schema.md"
+  ],
+  "reference_files": [
+    ".opencode/registry.json"
+  ],
+  "exit_criteria": [
+    "registry.json contains new 'plan' command entry",
+    "Entry includes id, name, type, path, description, tags, dependencies",
+    "JSON validates successfully with no syntax errors",
+    "Run: node scripts/validate-repo.ts passes"
+  ],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "Command entry added to registry.json",
+    "Includes id, name, type, path, description, tags, dependencies",
+    "Registry validates successfully"
+  ],
+  "deliverables": [
+    ".opencode/registry.json"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

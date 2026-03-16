@@ -1,0 +1,18 @@
+{
+  "id": "api-key-management-05",
+  "seq": "05",
+  "title": "Add secret manager integration points for external providers",
+  "status": "pending",
+  "depends_on": ["03"],
+  "parallel": true,
+  "context_files": [],
+  "reference_files": ["src/secret-manager.ts"],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "SecretManager supports provider interface",
+    "1Password integration (via op CLI)",
+    "AWS Secrets Manager integration",
+    "Documentation for adding new providers"
+  ],
+  "deliverables": ["src/secret-providers/*.ts", "docs/secret-providers.md"]
+}

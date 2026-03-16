@@ -1,0 +1,38 @@
+{
+  "id": "tv-episode-agent-07",
+  "seq": "07",
+  "title": "Create modification test (guide change)",
+  "status": "pending",
+  "depends_on": ["06"],
+  "parallel": false,
+  "context_files": [
+    ".opencode/context/core/task-management/standards/task-schema.md",
+    ".opencode/context/core/testing/gherkin-patterns.md"
+  ],
+  "reference_files": [
+    ".opencode/docs/guides/create-tv-episode-agent.md",
+    "tests/integration/tv-episode-agent.feature"
+  ],
+  "exit_criteria": [
+    "Feature file exists at tests/integration/tv-episode-agent-modification.feature",
+    "Step definitions exist at tests/integration/tv-episode-agent-modification.steps.ts",
+    "Uses Jest + Cucumber (Gherkin scenarios)",
+    "Test flow: Modify guide to change counting to alphabet → Verify modification worked → Restore original → Cleanup",
+    "Test runs without errors: npx jest tests/integration/tv-episode-agent-modification.feature"
+  ],
+  "suggested_agent": "Tester",
+  "acceptance_criteria": [
+    "Feature file created: tests/integration/tv-episode-agent-modification.feature",
+    "Step definitions: tests/integration/tv-episode-agent-modification.steps.ts",
+    "Test flow: Modify guide to change counting to alphabet → Verify modification worked → Restore original → Cleanup",
+    "Uses Jest + Cucumber (Gherkin scenarios)"
+  ],
+  "deliverables": [
+    "tests/integration/tv-episode-agent-modification.feature",
+    "tests/integration/tv-episode-agent-modification.steps.ts"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

@@ -1,0 +1,17 @@
+{
+  "id": "api-key-management-01",
+  "seq": "01",
+  "title": "Add .env to .gitignore and create .env.example template",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": [".gitignore"],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    ".env is added to .gitignore",
+    ".env.example created with all required secret placeholders",
+    "Instructions for setting up secrets documented"
+  ],
+  "deliverables": [".gitignore", ".env.example", "SETUP.md"]
+}

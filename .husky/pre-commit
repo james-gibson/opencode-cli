@@ -9,10 +9,6 @@ if [ -d "$TASKS_DIR" ]; then
     TASK_COUNT=$(find "$TASKS_DIR" -maxdepth 1 -type d ! -name 'tasks' ! -name 'completed' ! -name '.' | wc -l)
     
     if [ "$TASK_COUNT" -gt 0 ]; then
-        echo ""
-        echo "⚠️  Warning: You have $TASK_COUNT task(s) in .tmp/tasks/ that may not be synced to backlog.md"
-        echo ""
-        
         # Check if any have backlog_ref
         UNSYNCED=0
         for task_dir in "$TASKS_DIR"/*/; do
@@ -26,7 +22,8 @@ if [ -d "$TASKS_DIR" ]; then
         done
         
         if [ "$UNSYNCED" -gt 0 ]; then
-            echo "   $UNSYNCED task(s) are NOT synced to backlog.md"
+            echo ""
+            echo "⚠️  Warning: You have $UNSYNCED task(s) in .tmp/tasks/ that are NOT synced to backlog.md"
             echo ""
             echo "   To sync, run:"
             echo "   bash .opencode/skills/task-management/router.sh sync"

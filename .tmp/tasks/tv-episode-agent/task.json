@@ -1,0 +1,32 @@
+{
+  "id": "tv-episode-agent",
+  "name": "TV Episode Script Agent System",
+  "status": "active",
+  "objective": "Implement TV Episode Script Agent system with pickles, commands, documentation, and integration tests",
+  "context_files": [
+    ".opencode/context/core/task-management/standards/task-schema.md",
+    ".opencode/context/core/task-management/guides/splitting-tasks.md"
+  ],
+  "reference_files": [
+    "pickles/skills/e0q3m5h4-skill-registry.pickle",
+    ".opencode/command/validate-repo.md"
+  ],
+  "exit_criteria": [
+    "Implementation Planner pickle created at pickles/proc/ and valid",
+    "Plan command created at .opencode/command/plan.md with --self-led flag",
+    "Plan command registered in registry.json and validates",
+    "TV Episode Agent pickle created at pickles/agents/ with subagents",
+    "Documentation guide created at .opencode/docs/guides/",
+    "Basic integration test created and passes (tests/integration/tv-episode-agent.feature)",
+    "Modification test created and passes (tests/integration/tv-episode-agent-modification.feature)",
+    "Test cleanup pickle created at pickles/proc/test-cleanup.pickle",
+    "Basic test execution verified (subtask 09)",
+    "Modification test execution verified (subtask 10)",
+    "All test artifacts cleaned up successfully (subtask 11)"
+  ],
+  "subtask_count": 11,
+  "completed_count": 0,
+  "created_at": "2026-03-16T00:00:00Z",
+  "completed_at": null,
+  "backlog_ref": "ocd-4"
+}

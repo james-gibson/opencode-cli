@@ -1,0 +1,18 @@
+{
+  "id": "api-key-management-02",
+  "seq": "02",
+  "title": "Create secret loading utility with .env file support",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/cli.ts", "mcp-wrapper.ts"],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "SecretManager class loads from .env file",
+    "Environment variables override .env values",
+    "Provides typed getters for different secret types",
+    "Handles missing secrets gracefully"
+  ],
+  "deliverables": ["src/secret-manager.ts", "src/secret-manager.test.ts"]
+}

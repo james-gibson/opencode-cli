@@ -12,7 +12,8 @@
     "data",
     "product",
     "learning",
-    "openagents-repo"
+    "openagents-repo",
+    "infrastructure"
   ],
   "components": {
     "agents": [
@@ -27,9 +28,18 @@
           "communication": "direct",
           "focus": "implementation"
         },
-        "skills": ["context7", "task-management"],
-        "tags": ["coding", "implementation", "primary"],
-        "dependencies": ["skill:context7"],
+        "skills": [
+          "context7",
+          "task-management"
+        ],
+        "tags": [
+          "coding",
+          "implementation",
+          "primary"
+        ],
+        "dependencies": [
+          "skill:context7"
+        ],
         "category": "development"
       },
       {
@@ -43,8 +53,15 @@
           "communication": "constructive",
           "focus": "quality"
         },
-        "skills": ["context7", "task-management"],
-        "tags": ["review", "quality", "security"],
+        "skills": [
+          "context7",
+          "task-management"
+        ],
+        "tags": [
+          "review",
+          "quality",
+          "security"
+        ],
         "dependencies": [],
         "category": "development"
       },
@@ -59,8 +76,15 @@
           "communication": "explanatory",
           "focus": "coverage"
         },
-        "skills": ["context7", "task-management"],
-        "tags": ["testing", "tdd", "coverage"],
+        "skills": [
+          "context7",
+          "task-management"
+        ],
+        "tags": [
+          "testing",
+          "tdd",
+          "coverage"
+        ],
         "dependencies": [],
         "category": "development"
       },
@@ -75,9 +99,17 @@
           "communication": "concise",
           "focus": "discovery"
         },
-        "skills": ["context7"],
-        "tags": ["exploration", "research", "quick"],
-        "dependencies": ["skill:context7"],
+        "skills": [
+          "context7"
+        ],
+        "tags": [
+          "exploration",
+          "research",
+          "quick"
+        ],
+        "dependencies": [
+          "skill:context7"
+        ],
         "category": "development"
       },
       {
@@ -91,8 +123,15 @@
           "communication": "thorough",
           "focus": "documentation"
         },
-        "skills": ["context7", "task-management"],
-        "tags": ["documentation", "writing", "guides"],
+        "skills": [
+          "context7",
+          "task-management"
+        ],
+        "tags": [
+          "documentation",
+          "writing",
+          "guides"
+        ],
         "dependencies": [],
         "category": "content-creation"
       },
@@ -107,8 +146,14 @@
           "communication": "detailed",
           "focus": "validation"
         },
-        "skills": ["task-management"],
-        "tags": ["build", "validation", "compilation"],
+        "skills": [
+          "task-management"
+        ],
+        "tags": [
+          "build",
+          "validation",
+          "compilation"
+        ],
         "dependencies": [],
         "category": "development"
       },
@@ -123,8 +168,14 @@
           "communication": "informative",
           "focus": "discovery"
         },
-        "skills": ["context7"],
-        "tags": ["context", "discovery", "research"],
+        "skills": [
+          "context7"
+        ],
+        "tags": [
+          "context",
+          "discovery",
+          "research"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       },
@@ -139,10 +190,44 @@
           "communication": "informative",
           "focus": "external-knowledge"
         },
-        "skills": ["context7"],
-        "tags": ["external", "documentation", "libraries"],
-        "dependencies": ["skill:context7"],
+        "skills": [
+          "context7"
+        ],
+        "tags": [
+          "external",
+          "documentation",
+          "libraries"
+        ],
+        "dependencies": [
+          "skill:context7"
+        ],
         "category": "openagents-repo"
+      },
+      {
+        "id": "agent:testagent",
+        "name": "TestAgent",
+        "type": "agent",
+        "path": ".opencode/agent/subagents/development/testagent.md",
+        "description": "Description for TestAgent",
+        "tags": [
+          "development"
+        ],
+        "category": "development",
+        "dependencies": []
+      },
+      {
+        "id": "agent:composed-coder-agent-with-test-engineer",
+        "name": "CoderAgent + test-engineer",
+        "type": "agent",
+        "path": ".opencode/agent/composed/coder-agent-with-test-engineer.md",
+        "description": "Composed agent: CoderAgent with test-engineer",
+        "tags": [
+          "composed"
+        ],
+        "category": "composed",
+        "dependencies": [
+          "agent:test-engineer"
+        ]
       }
     ],
     "subagents": [],
@@ -153,7 +238,11 @@
         "type": "command",
         "path": "scripts/validate-repo.ts",
         "description": "Comprehensive validation of repository consistency",
-        "tags": ["validation", "registry", "documentation"],
+        "tags": [
+          "validation",
+          "registry",
+          "documentation"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       },
@@ -163,7 +252,11 @@
         "type": "command",
         "path": "scripts/demo-config-manager.ts",
         "description": "Demo script for config-manager with various complexity levels",
-        "tags": ["demo", "config", "documentation"],
+        "tags": [
+          "demo",
+          "config",
+          "documentation"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       },
@@ -173,7 +266,13 @@
         "type": "command",
         "path": "scripts/check-context-deps.cjs",
         "description": "Validate context file dependencies across agents and registry",
-        "tags": ["registry", "validation", "context", "dependencies", "openagents"],
+        "tags": [
+          "registry",
+          "validation",
+          "context",
+          "dependencies",
+          "openagents"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       },
@@ -183,7 +282,12 @@
         "type": "command",
         "path": ".opencode/command/add-context.md",
         "description": "Project Intelligence onboarding wizard for teaching agents coding patterns",
-        "tags": ["context", "project-intelligence", "wizard", "patterns"],
+        "tags": [
+          "context",
+          "project-intelligence",
+          "wizard",
+          "patterns"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       }
@@ -197,7 +301,10 @@
         "type": "context",
         "path": ".opencode/context/navigation.md",
         "description": "Main context navigation file",
-        "tags": ["core", "navigation"],
+        "tags": [
+          "core",
+          "navigation"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -207,7 +314,11 @@
         "type": "context",
         "path": ".opencode/context/core/standards/code-quality.md",
         "description": "Code quality standards and best practices",
-        "tags": ["standards", "code", "quality"],
+        "tags": [
+          "standards",
+          "code",
+          "quality"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -217,7 +328,10 @@
         "type": "context",
         "path": ".opencode/context/core/standards/documentation.md",
         "description": "Documentation standards and templates",
-        "tags": ["standards", "documentation"],
+        "tags": [
+          "standards",
+          "documentation"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -227,7 +341,11 @@
         "type": "context",
         "path": ".opencode/context/core/standards/test-coverage.md",
         "description": "Test coverage requirements and patterns",
-        "tags": ["standards", "testing", "coverage"],
+        "tags": [
+          "standards",
+          "testing",
+          "coverage"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -237,7 +355,10 @@
         "type": "context",
         "path": ".opencode/context/core/workflows/code-review.md",
         "description": "Code review workflow and checklist",
-        "tags": ["workflow", "review"],
+        "tags": [
+          "workflow",
+          "review"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -247,7 +368,10 @@
         "type": "context",
         "path": ".opencode/context/core/workflows/task-delegation-basics.md",
         "description": "Task delegation workflow and best practices",
-        "tags": ["workflow", "delegation"],
+        "tags": [
+          "workflow",
+          "delegation"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -257,7 +381,11 @@
         "type": "context",
         "path": ".opencode/context/core/context-system.md",
         "description": "Context management system overview",
-        "tags": ["core", "context", "system"],
+        "tags": [
+          "core",
+          "context",
+          "system"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -267,7 +395,11 @@
         "type": "context",
         "path": ".opencode/context/core/standards/project-intelligence.md",
         "description": "Project intelligence and decision logging",
-        "tags": ["standards", "project", "intelligence"],
+        "tags": [
+          "standards",
+          "project",
+          "intelligence"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -277,7 +409,10 @@
         "type": "context",
         "path": ".opencode/context/core/standards/security-patterns.md",
         "description": "Security patterns and best practices",
-        "tags": ["standards", "security"],
+        "tags": [
+          "standards",
+          "security"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -287,7 +422,10 @@
         "type": "context",
         "path": ".opencode/context/core/standards/code-analysis.md",
         "description": "Code analysis tools and patterns",
-        "tags": ["standards", "analysis"],
+        "tags": [
+          "standards",
+          "analysis"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -297,7 +435,10 @@
         "type": "context",
         "path": ".opencode/docs/config-manager.md",
         "description": "Configuration manager documentation",
-        "tags": ["documentation", "config"],
+        "tags": [
+          "documentation",
+          "config"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       }
@@ -309,7 +450,10 @@
         "type": "config",
         "path": ".opencode/context/core/config/paths.json",
         "description": "Context file paths configuration",
-        "tags": ["config", "paths"],
+        "tags": [
+          "config",
+          "paths"
+        ],
         "dependencies": [],
         "category": "core"
       },
@@ -319,7 +463,10 @@
         "type": "config",
         "path": ".opencode/config.json",
         "description": "Main OpenCode configuration",
-        "tags": ["config", "opencode"],
+        "tags": [
+          "config",
+          "opencode"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       }
@@ -336,7 +483,11 @@
           "communication": "informative",
           "focus": "accuracy"
         },
-        "tags": ["skill", "documentation", "external-libraries"],
+        "tags": [
+          "skill",
+          "documentation",
+          "external-libraries"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
       },
@@ -351,9 +502,35 @@
           "communication": "structured",
           "focus": "tracking"
         },
-        "tags": ["skill", "task", "management", "tracking"],
+        "tags": [
+          "skill",
+          "task",
+          "management",
+          "tracking"
+        ],
         "dependencies": [],
         "category": "openagents-repo"
+      },
+      {
+        "id": "skill:registry-management",
+        "name": "Registry Management Skill",
+        "type": "skill",
+        "path": ".opencode/skills/registry/SKILL.md",
+        "description": "CRUD operations for managing agents, subagents, skills, and their registry entries with runtime composition",
+        "personality": {
+          "style": "structured",
+          "communication": "direct",
+          "focus": "management"
+        },
+        "tags": [
+          "skill",
+          "registry",
+          "agents",
+          "crud",
+          "composition"
+        ],
+        "dependencies": [],
+        "category": "infrastructure"
       }
     ]
   },

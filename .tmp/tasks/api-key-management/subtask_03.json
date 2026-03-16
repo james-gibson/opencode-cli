@@ -1,0 +1,18 @@
+{
+  "id": "api-key-management-03",
+  "seq": "03",
+  "title": "Create CLI command to set/update secrets securely",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "context_files": [],
+  "reference_files": ["src/cli.ts"],
+  "suggested_agent": "CoderAgent",
+  "acceptance_criteria": [
+    "CLI has 'secret set <key> <value>' command",
+    "CLI has 'secret list' command (shows keys, not values)",
+    "CLI has 'secret delete <key>' command",
+    "Values are never logged or echoed"
+  ],
+  "deliverables": ["src/commands/secret-commands.ts", "CLI integration in cli.ts"]
+}
