@@ -162,7 +162,17 @@ The configuration is stored in `.opencode/config.json`:
 Run the demo script to see the config manager in action:
 
 ```bash
-npx ts-node --esm scripts/demo-config-manager.ts
+# Using npm scripts (recommended)
+npm run validate          # Run repository validation
+npm run check-deps       # Check context dependencies
+npm run server           # Start prototype server
+npm run server:dev       # Start in dev mode
+npm run server:staging   # Start in staging mode
+npm run typecheck        # Type-check the project
+
+# Direct execution
+node scripts/validate-repo.ts
+node scripts/check-context-deps.cjs
 ```
 
 The demo shows 5 complexity levels:
@@ -238,7 +248,11 @@ src/
 └── ...
 
 scripts/
-└── demo-config-manager.ts  # Demo script
+├── demo-config-manager.ts  # Demo script
+├── validate-repo.ts         # Repository validation
+└── check-context-deps.cjs # Context dependency checker
+
+package.json             # npm scripts for running commands
 ```
 
 ## API Reference
