@@ -1,0 +1,41 @@
+{
+  "name": "opencode-debug-cli",
+  "version": "0.1.0",
+  "description": "Debug CLI wrapper for the OpenCode SDK",
+  "type": "module",
+  "bin": {
+    "ocd": "./bin/ocd.mjs"
+  },
+  "exports": {
+    ".": "./src/cli.ts",
+    "./skills": "./src/skills.ts"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "dependencies": {
+    "ignore": "^7",
+    "node-fetch": "^3.3.2",
+    "opencode-ai": "^1.2.24"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
+    "server": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts",
+    "server:dev": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts dev",
+    "server:staging": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts staging",
+    "typecheck": "tsc --noEmit",
+    "validate": "node scripts/validate-repo.ts",
+    "check-deps": "node scripts/check-context-deps.cjs"
+  },
+  "devDependencies": {
+    "@opencode-ai/sdk": "^1.2.24",
+    "backlog.md": "^1.40.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

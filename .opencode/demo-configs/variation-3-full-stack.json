@@ -1,0 +1,113 @@
+{
+  "version": "1.0.0",
+  "projects": [
+    {
+      "name": "web",
+      "root": "/projects/web",
+      "scripts": {
+        "dev": "next dev",
+        "build": "next build"
+      }
+    },
+    {
+      "name": "api",
+      "root": "/projects/api",
+      "scripts": {
+        "dev": "go run main.go",
+        "test": "go test"
+      }
+    },
+    {
+      "name": "worker",
+      "root": "/projects/worker",
+      "scripts": {
+        "start": "python worker.py"
+      }
+    }
+  ],
+  "servers": [
+    {
+      "name": "local",
+      "type": "local",
+      "url": "http://localhost:7001",
+      "port": 7001,
+      "hostname": "localhost",
+      "enabled": true
+    },
+    {
+      "name": "staging",
+      "type": "remote",
+      "url": "http://staging.example.com",
+      "enabled": true
+    },
+    {
+      "name": "prod",
+      "type": "remote",
+      "url": "http://prod.example.com",
+      "enabled": true
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s1",
+      "title": "Web Feature",
+      "serverName": "local",
+      "projectId": "web",
+      "createdAt": "2026-03-15T21:19:53.624Z"
+    },
+    {
+      "id": "s2",
+      "title": "API Fix",
+      "serverName": "staging",
+      "projectId": "api",
+      "createdAt": "2026-03-15T21:19:53.624Z"
+    }
+  ],
+  "mcps": [
+    {
+      "name": "web-tools",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "./mcp-wrapper.ts"
+      ],
+      "enabled": true,
+      "projects": [
+        "web"
+      ]
+    },
+    {
+      "name": "api-tools",
+      "type": "local",
+      "command": [
+        "go",
+        "run",
+        "./mcp.go"
+      ],
+      "enabled": true,
+      "projects": [
+        "api"
+      ]
+    },
+    {
+      "name": "monitoring",
+      "type": "remote",
+      "url": "http://monitoring.example.com/mcp",
+      "enabled": true,
+      "projects": [
+        "web",
+        "api",
+        "worker"
+      ]
+    }
+  ],
+  "defaults": {
+    "serverName": "local",
+    "projectName": "web"
+  },
+  "metadata": {
+    "lastUpdated": "2026-03-15T21:19:53.624Z",
+    "autoUpdate": true
+  }
+}

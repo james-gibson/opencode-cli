@@ -1,0 +1,50 @@
+---
+id: e0q3m5h4-skill-registry
+title: Skill Registry Integration
+type: feature
+status: draft
+backlog_ref: TASK-SKILLS.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills:
+  - task-management
+---
+
+# Skill Registry Integration
+
+## Problem
+
+Skills are discovered from the filesystem but not integrated with the registry.json. This means agents don't know what skills are available dynamically.
+
+## Solution
+
+Connect skills system to registry:
+- Register discovered skills in registry.json
+- Add skill metadata to registry (name, description, commands)
+- Enable dynamic skill discovery by agents
+- Support skill enable/disable in config
+
+## Acceptance Criteria
+
+- [ ] Skills load from registry config
+- [ ] New skills auto-register
+- [ ] Skills can be enabled/disabled
+- [ ] Agent can query available skills
+
+## Implementation Notes
+
+- src/skills.ts - Skill discovery
+- .opencode/registry.json - Registry
+- Skills in .opencode/skills/
+
+## References
+
+- src/skills.ts - Skill discovery implementation
+- .opencode/registry.json - Component registry
+- .opencode/skills/ - Skill definitions
+
+## See Also
+
+- skill:task-management
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md

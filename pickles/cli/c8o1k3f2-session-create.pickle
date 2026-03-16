@@ -1,0 +1,49 @@
+---
+id: c8o1k3f2-session-create
+title: Session Management Command
+type: feature
+status: draft
+backlog_ref: TASK-CLI.2
+created: 2026-03-16
+updated: 2026-03-16
+pickles:
+  - b7n0j2e1-config-wiring
+skills:
+  - task-management
+---
+
+# Session Management Command
+
+## Problem
+
+Users need to create sessions that register npm skills as tools with the server. This enables dynamic tool exposure.
+
+## Solution
+
+Add `create-session` command that:
+- Creates a new session via SDK
+- Registers discovered skills as tools
+- Returns session details
+
+## Acceptance Criteria
+
+- [ ] Creates session via server SDK
+- [ ] Registers npm skills as tools
+- [ ] Returns session ID and details
+- [ ] Handles skill registration errors gracefully
+
+## Implementation Notes
+
+- Skills already discovered in src/cli.ts
+- toolDefs already created from skills
+- Need to pass tools to session.create
+
+## References
+
+- src/cli.ts - CLI implementation
+- .opencode/skills/task-management/SKILL.md - Task management skill
+
+## See Also
+
+- pickle:b7n0j2e1-config-wiring - Config integration
+- skill:task-management

@@ -1,0 +1,50 @@
+---
+id: d9p2l4g3-local-server
+title: Local Server Launch
+type: feature
+status: draft
+backlog_ref: TASK-SERVER.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles:
+  - b7n0j2e1-config-wiring
+skills: []
+---
+
+# Local Server Launch
+
+## Problem
+
+Users need to launch local OpenCode server instances for development or isolation. Currently, only remote server connection is supported.
+
+## Solution
+
+Add local server launch capability:
+- Use createOpencode() SDK to spawn local server
+- Handle port allocation automatically
+- Return connection details (URL, port)
+- Support shutdown/cleanup
+
+## Acceptance Criteria
+
+- [ ] Can launch local server from CLI
+- [ ] Server gets free port automatically
+- [ ] Returns connection URL
+- [ ] Can shutdown server cleanly
+- [ ] Multiple instances can run concurrently
+
+## Implementation Notes
+
+- launchServer function already exists in src/cli.ts (partially implemented)
+- Uses createOpencode() from SDK
+- Creates DNS name for service discovery
+
+## References
+
+- src/cli.ts - Contains launchServer implementation
+- prototype-server.ts - Server implementation reference
+
+## See Also
+
+- pickle:b7n0j2e1-config-wiring - Config integration
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md - Server setup tasks

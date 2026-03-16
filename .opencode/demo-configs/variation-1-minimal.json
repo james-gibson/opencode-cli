@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "projects": [
+    {
+      "name": "minimal",
+      "root": "/tmp/minimal",
+      "scripts": {}
+    }
+  ],
+  "servers": [],
+  "sessions": [],
+  "mcps": [],
+  "defaults": {
+    "serverName": "local",
+    "projectName": "minimal"
+  },
+  "metadata": {
+    "lastUpdated": "2026-03-15T21:19:53.623Z",
+    "autoUpdate": true
+  }
+}

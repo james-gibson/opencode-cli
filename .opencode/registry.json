@@ -1,0 +1,462 @@
+{
+  "version": "1.0.0",
+  "repository": {
+    "name": "opencode-cli",
+    "path": "/Users/james/src/prototypes/opencode-cli"
+  },
+  "categories": [
+    "core",
+    "development",
+    "ui",
+    "content-creation",
+    "data",
+    "product",
+    "learning",
+    "openagents-repo"
+  ],
+  "components": {
+    "agents": [
+      {
+        "id": "agent:coder",
+        "name": "Coder Agent",
+        "type": "agent",
+        "path": "src/agents/coder-agent.ts",
+        "description": "Primary coding agent for implementing features and fixing bugs",
+        "personality": {
+          "style": "precise",
+          "communication": "direct",
+          "focus": "implementation"
+        },
+        "skills": ["context7", "task-management"],
+        "tags": ["coding", "implementation", "primary"],
+        "dependencies": ["skill:context7"],
+        "category": "development"
+      },
+      {
+        "id": "agent:reviewer",
+        "name": "Code Reviewer Agent",
+        "type": "agent",
+        "path": "src/agents/reviewer-agent.ts",
+        "description": "Code review specialist focused on quality, security, and best practices",
+        "personality": {
+          "style": "thorough",
+          "communication": "constructive",
+          "focus": "quality"
+        },
+        "skills": ["context7", "task-management"],
+        "tags": ["review", "quality", "security"],
+        "dependencies": [],
+        "category": "development"
+      },
+      {
+        "id": "agent:tester",
+        "name": "Test Engineer Agent",
+        "type": "agent",
+        "path": "src/agents/test-engineer-agent.ts",
+        "description": "Test authoring and TDD specialist",
+        "personality": {
+          "style": "methodical",
+          "communication": "explanatory",
+          "focus": "coverage"
+        },
+        "skills": ["context7", "task-management"],
+        "tags": ["testing", "tdd", "coverage"],
+        "dependencies": [],
+        "category": "development"
+      },
+      {
+        "id": "agent:explorer",
+        "name": "Explorer Agent",
+        "type": "agent",
+        "path": "src/agents/explorer-agent.ts",
+        "description": "Fast codebase exploration and pattern discovery",
+        "personality": {
+          "style": "quick",
+          "communication": "concise",
+          "focus": "discovery"
+        },
+        "skills": ["context7"],
+        "tags": ["exploration", "research", "quick"],
+        "dependencies": ["skill:context7"],
+        "category": "development"
+      },
+      {
+        "id": "agent:docwriter",
+        "name": "Documentation Agent",
+        "type": "agent",
+        "path": "src/agents/docwriter-agent.ts",
+        "description": "Documentation authoring specialist",
+        "personality": {
+          "style": "clear",
+          "communication": "thorough",
+          "focus": "documentation"
+        },
+        "skills": ["context7", "task-management"],
+        "tags": ["documentation", "writing", "guides"],
+        "dependencies": [],
+        "category": "content-creation"
+      },
+      {
+        "id": "agent:builder",
+        "name": "Build Agent",
+        "type": "agent",
+        "path": "src/agents/build-agent.ts",
+        "description": "Type checking and build validation specialist",
+        "personality": {
+          "style": "strict",
+          "communication": "detailed",
+          "focus": "validation"
+        },
+        "skills": ["task-management"],
+        "tags": ["build", "validation", "compilation"],
+        "dependencies": [],
+        "category": "development"
+      },
+      {
+        "id": "agent:context-scout",
+        "name": "Context Scout Agent",
+        "type": "agent",
+        "path": "src/agents/context-scout-agent.ts",
+        "description": "Discovers and recommends context files from .opencode/context",
+        "personality": {
+          "style": "curious",
+          "communication": "informative",
+          "focus": "discovery"
+        },
+        "skills": ["context7"],
+        "tags": ["context", "discovery", "research"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "agent:external-scout",
+        "name": "External Scout Agent",
+        "type": "agent",
+        "path": "src/agents/external-scout-agent.ts",
+        "description": "Fetches live documentation for external libraries and frameworks",
+        "personality": {
+          "style": "research-oriented",
+          "communication": "informative",
+          "focus": "external-knowledge"
+        },
+        "skills": ["context7"],
+        "tags": ["external", "documentation", "libraries"],
+        "dependencies": ["skill:context7"],
+        "category": "openagents-repo"
+      }
+    ],
+    "subagents": [],
+    "commands": [
+      {
+        "id": "cmd:validate-repo",
+        "name": "validate-repo",
+        "type": "command",
+        "path": "scripts/validate-repo.ts",
+        "description": "Comprehensive validation of repository consistency",
+        "tags": ["validation", "registry", "documentation"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "cmd:demo-config",
+        "name": "demo-config-manager",
+        "type": "command",
+        "path": "scripts/demo-config-manager.ts",
+        "description": "Demo script for config-manager with various complexity levels",
+        "tags": ["demo", "config", "documentation"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "cmd:check-context-deps",
+        "name": "check-context-deps",
+        "type": "command",
+        "path": "scripts/check-context-deps.cjs",
+        "description": "Validate context file dependencies across agents and registry",
+        "tags": ["registry", "validation", "context", "dependencies", "openagents"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "cmd:add-context",
+        "name": "add-context",
+        "type": "command",
+        "path": ".opencode/command/add-context.md",
+        "description": "Project Intelligence onboarding wizard for teaching agents coding patterns",
+        "tags": ["context", "project-intelligence", "wizard", "patterns"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      }
+    ],
+    "tools": [],
+    "plugins": [],
+    "contexts": [
+      {
+        "id": "context:navigation",
+        "name": "Context Navigation",
+        "type": "context",
+        "path": ".opencode/context/navigation.md",
+        "description": "Main context navigation file",
+        "tags": ["core", "navigation"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:code-quality",
+        "name": "Code Quality Standards",
+        "type": "context",
+        "path": ".opencode/context/core/standards/code-quality.md",
+        "description": "Code quality standards and best practices",
+        "tags": ["standards", "code", "quality"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:documentation",
+        "name": "Documentation Standards",
+        "type": "context",
+        "path": ".opencode/context/core/standards/documentation.md",
+        "description": "Documentation standards and templates",
+        "tags": ["standards", "documentation"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:test-coverage",
+        "name": "Test Coverage Standards",
+        "type": "context",
+        "path": ".opencode/context/core/standards/test-coverage.md",
+        "description": "Test coverage requirements and patterns",
+        "tags": ["standards", "testing", "coverage"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:code-review",
+        "name": "Code Review Workflow",
+        "type": "context",
+        "path": ".opencode/context/core/workflows/code-review.md",
+        "description": "Code review workflow and checklist",
+        "tags": ["workflow", "review"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:task-delegation",
+        "name": "Task Delegation Basics",
+        "type": "context",
+        "path": ".opencode/context/core/workflows/task-delegation-basics.md",
+        "description": "Task delegation workflow and best practices",
+        "tags": ["workflow", "delegation"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:context-system",
+        "name": "Context System",
+        "type": "context",
+        "path": ".opencode/context/core/context-system.md",
+        "description": "Context management system overview",
+        "tags": ["core", "context", "system"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:project-intelligence",
+        "name": "Project Intelligence",
+        "type": "context",
+        "path": ".opencode/context/core/standards/project-intelligence.md",
+        "description": "Project intelligence and decision logging",
+        "tags": ["standards", "project", "intelligence"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:security-patterns",
+        "name": "Security Patterns",
+        "type": "context",
+        "path": ".opencode/context/core/standards/security-patterns.md",
+        "description": "Security patterns and best practices",
+        "tags": ["standards", "security"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:code-analysis",
+        "name": "Code Analysis",
+        "type": "context",
+        "path": ".opencode/context/core/standards/code-analysis.md",
+        "description": "Code analysis tools and patterns",
+        "tags": ["standards", "analysis"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "context:config-manager",
+        "name": "Config Manager Documentation",
+        "type": "context",
+        "path": ".opencode/docs/config-manager.md",
+        "description": "Configuration manager documentation",
+        "tags": ["documentation", "config"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      }
+    ],
+    "config": [
+      {
+        "id": "config:paths",
+        "name": "Context Paths",
+        "type": "config",
+        "path": ".opencode/context/core/config/paths.json",
+        "description": "Context file paths configuration",
+        "tags": ["config", "paths"],
+        "dependencies": [],
+        "category": "core"
+      },
+      {
+        "id": "config:opencode",
+        "name": "OpenCode Config",
+        "type": "config",
+        "path": ".opencode/config.json",
+        "description": "Main OpenCode configuration",
+        "tags": ["config", "opencode"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill:context7",
+        "name": "Context7 Skill",
+        "type": "skill",
+        "path": ".opencode/skills/context7/SKILL.md",
+        "description": "Context7 documentation retrieval skill - fetches up-to-date documentation for software libraries, frameworks, and components",
+        "personality": {
+          "style": "research-oriented",
+          "communication": "informative",
+          "focus": "accuracy"
+        },
+        "tags": ["skill", "documentation", "external-libraries"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "skill:task-management",
+        "name": "Task Management Skill",
+        "type": "skill",
+        "path": ".opencode/skills/task-management/SKILL.md",
+        "description": "Task management CLI for tracking and managing feature subtasks with status, dependencies, and validation",
+        "personality": {
+          "style": "organized",
+          "communication": "structured",
+          "focus": "tracking"
+        },
+        "tags": ["skill", "task", "management", "tracking"],
+        "dependencies": [],
+        "category": "openagents-repo"
+      }
+    ]
+  },
+  "profiles": {
+    "essential": {
+      "description": "Essential context files and basic agent for simple tasks",
+      "components": [
+        "context:navigation",
+        "context:code-quality",
+        "context:documentation",
+        "context:test-coverage",
+        "config:paths",
+        "agent:explorer"
+      ]
+    },
+    "developer": {
+      "description": "Developer-focused context with coding, review, and testing agents",
+      "components": [
+        "context:navigation",
+        "context:code-quality",
+        "context:documentation",
+        "context:test-coverage",
+        "context:code-review",
+        "context:task-delegation",
+        "context:context-system",
+        "context:security-patterns",
+        "context:code-analysis",
+        "config:paths",
+        "config:opencode",
+        "agent:coder",
+        "agent:reviewer",
+        "agent:explorer",
+        "skill:context7"
+      ]
+    },
+    "full": {
+      "description": "Full context including all agents, skills, and workflows",
+      "components": [
+        "context:navigation",
+        "context:code-quality",
+        "context:documentation",
+        "context:test-coverage",
+        "context:code-review",
+        "context:task-delegation",
+        "context:context-system",
+        "context:project-intelligence",
+        "context:security-patterns",
+        "context:code-analysis",
+        "context:config-manager",
+        "config:paths",
+        "config:opencode",
+        "agent:coder",
+        "agent:reviewer",
+        "agent:tester",
+        "agent:explorer",
+        "agent:docwriter",
+        "agent:builder",
+        "agent:context-scout",
+        "agent:external-scout",
+        "skill:context7",
+        "skill:task-management",
+        "cmd:validate-repo",
+        "cmd:demo-config",
+        "cmd:check-context-deps",
+        "cmd:add-context"
+      ]
+    },
+    "advanced": {
+      "description": "Advanced context for complex multi-agent operations",
+      "components": [
+        "context:navigation",
+        "context:code-quality",
+        "context:documentation",
+        "context:test-coverage",
+        "context:code-review",
+        "context:task-delegation",
+        "context:context-system",
+        "context:project-intelligence",
+        "context:security-patterns",
+        "context:code-analysis",
+        "context:config-manager",
+        "config:paths",
+        "config:opencode",
+        "agent:coder",
+        "agent:reviewer",
+        "agent:tester",
+        "agent:explorer",
+        "agent:docwriter",
+        "agent:builder",
+        "agent:context-scout",
+        "agent:external-scout",
+        "skill:context7",
+        "skill:task-management",
+        "cmd:validate-repo",
+        "cmd:demo-config",
+        "cmd:check-context-deps",
+        "cmd:add-context"
+      ]
+    }
+  },
+  "metadata": {
+    "lastUpdated": "2026-03-15",
+    "autoUpdate": false,
+    "totalComponents": 41
+  }
+}

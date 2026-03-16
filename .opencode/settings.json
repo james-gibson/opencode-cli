@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "commands": {
+    "enabled": true,
+    "prefix": "/",
+    "autoLoad": true,
+    "registered": [
+      "check-context-deps",
+      "add-context",
+      "context",
+      "validate-repo",
+      "demo-config"
+    ]
+  },
+  "session": {
+    "autoSave": true,
+    "timeout": 3600000,
+    "maxHistory": 100
+  },
+  "registry": {
+    "autoSync": true,
+    "validateOnLoad": true
+  },
+  "context": {
+    "lazyLoad": true,
+    "maxFiles": 20
+  },
+  "defaults": {
+    "profile": "full",
+    "agent": "openagent"
+  }
+}

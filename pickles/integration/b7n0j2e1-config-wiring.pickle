@@ -1,0 +1,48 @@
+---
+id: b7n0j2e1-config-wiring
+title: Config Manager Integration
+type: feature
+status: draft
+backlog_ref: TASK-INTEGRATION.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills: []
+---
+
+# Config Manager Integration
+
+## Problem
+
+The config-manager.ts module exists but isn't wired to the CLI. Users can't manage projects, servers, or sessions through commands.
+
+## Solution
+
+Connect config-manager.ts to CLI commands:
+- Add project management commands (project add, project list)
+- Add server management commands (server start, server stop)
+- Add session management commands (session create, session list)
+- Persist configuration to .opencode/config.json
+
+## Acceptance Criteria
+
+- [ ] CLI can add/remove projects
+- [ ] CLI can list projects
+- [ ] CLI can manage servers
+- [ ] CLI can create sessions
+- [ ] Configuration persists to .opencode/config.json
+
+## Implementation Notes
+
+- src/config-manager.ts already has the functions
+- Need to add CLI command handlers
+- Config stored in .opencode/config.json
+
+## References
+
+- src/config-manager.ts - Config management implementation
+- .opencode/config.json - Runtime configuration
+
+## See Also
+
+- pickle:a3k4h7c8-cli-status - CLI status (uses config)

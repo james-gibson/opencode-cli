@@ -1,0 +1,50 @@
+---
+id: a5m6i9d0-file-discovery
+title: Project File Discovery
+type: feature
+status: draft
+backlog_ref: TASK-CLI.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles:
+  - a3k4h7c8-cli-status
+skills: []
+---
+
+# Project File Discovery
+
+## Problem
+
+Users need to discover and list files in their project. Currently, there's no way to enumerate files via the CLI except through the server SDK.
+
+## Solution
+
+Implement file tree walking with gitignore support:
+- Walk directory tree from project root
+- Respect .gitignore patterns
+- Support filtering by file type
+- Return file list in structured format
+
+## Acceptance Criteria
+
+- [ ] Lists all non-ignored files in project
+- [ ] Respects .gitignore rules
+- [ ] Supports filtering by extension (--type=ts, --type=md)
+- [ ] Supports limiting results (--limit=N)
+- [ ] Returns structured output (files, dirs, count)
+
+## Implementation Notes
+
+- Code already exists in src/cli.ts (walkTree function)
+- Uses ignore package for .gitignore parsing
+- Needs integration with CLI commands
+
+## References
+
+- src/cli.ts - Contains walkTree implementation
+- .opencode/context/core/standards/code-quality.md - Code standards
+
+## See Also
+
+- pickle:a3k4h7c8-cli-status - CLI status command
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md

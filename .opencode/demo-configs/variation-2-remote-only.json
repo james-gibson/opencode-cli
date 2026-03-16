@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "projects": [
+    {
+      "name": "web-app",
+      "root": "/projects/web",
+      "scripts": {
+        "dev": "next dev"
+      }
+    }
+  ],
+  "servers": [
+    {
+      "name": "prod",
+      "type": "remote",
+      "url": "https://api.example.com",
+      "enabled": true
+    }
+  ],
+  "sessions": [],
+  "mcps": [],
+  "defaults": {
+    "serverName": "prod",
+    "projectName": "web-app"
+  },
+  "metadata": {
+    "lastUpdated": "2026-03-15T21:19:53.624Z",
+    "autoUpdate": false
+  }
+}

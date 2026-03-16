@@ -1,0 +1,258 @@
+{
+  "version": "1.0.0",
+  "projects": [
+    {
+      "name": "my-simple-app",
+      "root": "/Users/james/projects/simple-app",
+      "scripts": {}
+    },
+    {
+      "name": "frontend-react",
+      "root": "/Users/james/projects/frontend",
+      "scripts": {}
+    },
+    {
+      "name": "backend-api",
+      "root": "/Users/james/projects/backend",
+      "scripts": {}
+    },
+    {
+      "name": "shared-lib",
+      "root": "/Users/james/projects/shared",
+      "scripts": {}
+    },
+    {
+      "name": "opencode-cli",
+      "root": "/Users/james/src/prototypes/opencode-cli",
+      "scripts": {
+        "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
+        "server": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts",
+        "server:dev": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts dev",
+        "server:staging": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts staging",
+        "typecheck": "tsc --noEmit",
+        "validate": "node scripts/validate-repo.ts",
+        "check-deps": "node scripts/check-context-deps.cjs"
+      }
+    },
+    {
+      "name": "mcp-server",
+      "root": "/Users/james/projects/mcp-server",
+      "scripts": {}
+    },
+    {
+      "name": "context-library",
+      "root": "/Users/james/projects/context-library",
+      "scripts": {}
+    }
+  ],
+  "servers": [
+    {
+      "name": "local-dev",
+      "type": "local",
+      "url": "http://localhost:7001",
+      "port": 7001,
+      "hostname": "localhost",
+      "enabled": true
+    },
+    {
+      "name": "production-remote",
+      "type": "remote",
+      "url": "http://192.168.1.30:7000",
+      "port": 7000,
+      "hostname": "192.168.1.30",
+      "enabled": true
+    },
+    {
+      "name": "staging",
+      "type": "local",
+      "url": "http://0.0.0.0:7001",
+      "port": 7001,
+      "hostname": "0.0.0.0",
+      "enabled": true
+    },
+    {
+      "name": "development",
+      "type": "local",
+      "url": "http://localhost:7015",
+      "port": 7015,
+      "hostname": "0.0.0.0",
+      "enabled": true
+    },
+    {
+      "name": "production",
+      "type": "remote",
+      "url": "http://192.168.1.30:7000",
+      "port": 7000,
+      "hostname": "192.168.1.30",
+      "enabled": true
+    }
+  ],
+  "sessions": [
+    {
+      "id": "sess_001",
+      "title": "Frontend Feature Development",
+      "serverName": "local-dev",
+      "projectId": "frontend-react",
+      "createdAt": "2026-03-15T21:13:55.225Z",
+      "metadata": {
+        "branch": "feature/new-ui",
+        "ticket": "PROJ-123"
+      }
+    },
+    {
+      "id": "sess_002",
+      "title": "Backend API Debugging",
+      "serverName": "local-dev",
+      "projectId": "backend-api",
+      "createdAt": "2026-03-15T21:13:55.225Z",
+      "metadata": {
+        "branch": "fix/auth-endpoint",
+        "ticket": "PROJ-456"
+      }
+    },
+    {
+      "id": "sess_003",
+      "title": "Production Issue Investigation",
+      "serverName": "production-remote",
+      "projectId": "shared-lib",
+      "createdAt": "2026-03-15T21:13:55.225Z",
+      "metadata": {
+        "environment": "production",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "sess_001",
+      "title": "Frontend Feature Development",
+      "serverName": "local-dev",
+      "projectId": "frontend-react",
+      "createdAt": "2026-03-15T21:19:53.613Z",
+      "metadata": {
+        "branch": "feature/new-ui",
+        "ticket": "PROJ-123"
+      }
+    },
+    {
+      "id": "sess_002",
+      "title": "Backend API Debugging",
+      "serverName": "local-dev",
+      "projectId": "backend-api",
+      "createdAt": "2026-03-15T21:19:53.613Z",
+      "metadata": {
+        "branch": "fix/auth-endpoint",
+        "ticket": "PROJ-456"
+      }
+    },
+    {
+      "id": "sess_003",
+      "title": "Production Issue Investigation",
+      "serverName": "production-remote",
+      "projectId": "shared-lib",
+      "createdAt": "2026-03-15T21:19:53.613Z",
+      "metadata": {
+        "environment": "production",
+        "severity": "high"
+      }
+    }
+  ],
+  "mcps": [
+    {
+      "name": "frontend-tools",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "./mcp-wrapper.ts",
+        "--project-root",
+        "/Users/james/projects/frontend"
+      ],
+      "enabled": true,
+      "projects": [
+        "frontend-react"
+      ]
+    },
+    {
+      "name": "backend-tools",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "./mcp-wrapper.ts",
+        "--project-root",
+        "/Users/james/projects/backend"
+      ],
+      "enabled": true,
+      "projects": [
+        "backend-api"
+      ]
+    },
+    {
+      "name": "remote-runtime-control",
+      "type": "remote",
+      "url": "http://192.168.1.30:7000/mcp",
+      "enabled": true,
+      "projects": [
+        "frontend-react",
+        "backend-api",
+        "shared-lib"
+      ]
+    },
+    {
+      "name": "cli-control",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "./control-mcp-wrapper.ts",
+        "--debug"
+      ],
+      "enabled": true,
+      "projects": [
+        "opencode-cli"
+      ]
+    },
+    {
+      "name": "server-runtime",
+      "type": "remote",
+      "url": "http://localhost:7018/mcp",
+      "enabled": true,
+      "projects": [
+        "mcp-server"
+      ]
+    },
+    {
+      "name": "context-tools",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "./mcp-wrapper.ts",
+        "--project-root",
+        "/Users/james/projects/context-library"
+      ],
+      "enabled": true,
+      "projects": [
+        "context-library"
+      ]
+    },
+    {
+      "name": "cross-project-orchestration",
+      "type": "remote",
+      "url": "http://192.168.1.30:7000/mcp",
+      "enabled": true,
+      "projects": [
+        "opencode-cli",
+        "mcp-server",
+        "context-library"
+      ]
+    }
+  ],
+  "defaults": {
+    "serverName": "local",
+    "projectName": "default"
+  },
+  "metadata": {
+    "lastUpdated": "2026-03-16T18:51:47.543Z",
+    "autoUpdate": true
+  }
+}

@@ -1,0 +1,49 @@
+---
+id: a3k4h7c8-cli-status
+title: CLI Status Command
+type: feature
+status: active
+backlog_ref: TASK-CRITICAL.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills: []
+---
+
+# CLI Status Command
+
+## Problem
+
+Users need to verify their OpenCode CLI instance is connected and the server is healthy. Without a status command, debugging connectivity issues is difficult.
+
+## Solution
+
+Add a `status` command to the CLI that:
+- Displays instance ID, root directory, server URL
+- Tests server connectivity with a ping-like operation
+- Shows skill count and loaded status
+
+## Acceptance Criteria
+
+- [ ] Command shows instance ID
+- [ ] Command shows root directory
+- [ ] Command shows server URL
+- [ ] Server reachability test works (ping-like)
+- [ ] Skills count displayed
+- [ ] Graceful error handling when server unreachable
+
+## Implementation Notes
+
+- Already partially implemented in src/cli.ts
+- Uses activeClient to test connectivity
+- Should use fmt helper for consistent output
+
+## References
+
+- src/cli.ts - Main CLI implementation
+- .opencode/context/core/standards/project-intelligence.md - For context loading
+
+## See Also
+
+- pickle:a5m6i9d0-file-discovery - Related CLI feature
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md - Foundation work
