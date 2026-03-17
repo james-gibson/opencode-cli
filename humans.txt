@@ -1,0 +1,166 @@
+# IDE Setup Guide for opencode-cli
+
+This file documents the configuration needed to set up this project in your IDE.
+
+## Requirements
+
+- Node.js >= 20.6.0 (latest stable recommended)
+- pnpm >= 9.x (package manager)
+
+## Quick Setup
+
+```bash
+# Install dependencies
+pnpm install
+
+# Verify TypeScript compiles
+pnpm typecheck
+
+# Run tests
+pnpm test:cucumber
+```
+
+## VS Code Recommended Extensions
+
+Create `.vscode/extensions.json`:
+
+```json
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "ms-vscode.vscode-typescript-next",
+    "editorconfig.editorconfig"
+  ]
+}
+```
+
+## VS Code Settings
+
+Create `.vscode/settings.json`:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "files.associations": {
+    "*.md": "markdown",
+    "*.pickle": "yaml",
+    "*.feature": "gherkin"
+  },
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.tmp": true
+  }
+}
+```
+
+## Claude Code / Claude Desktop Setup
+
+This project uses MCP (Model Context Protocol). Add to your Claude Code settings:
+
+### For Claude Desktop
+
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "opencode-cli": {
+      "command": "node",
+      "args": ["<path-to>/opencode-cli/mcp-wrapper.ts"]
+    }
+  }
+}
+```
+
+### Environment Variables
+
+Create `.env` from `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+- `OPENAI_API_KEY` - Your OpenAI API key
+
+## TypeScript Configuration
+
+The project uses strict TypeScript. Key settings in `tsconfig.json`:
+
+- `"module": "ESNext"` - ES modules
+- `"moduleResolution": "bundler"` - Modern resolution
+- `"strict": true` - Full type checking
+- `"esModuleInterop": true` - CommonJS compatibility
+
+## Testing Setup
+
+This project uses Jest + Cucumber for BDD testing:
+
+- `*.feature` files - Gherkin test scenarios
+- `*.steps.ts` files - Step definitions
+- Run with: `pnpm test:cucumber`
+
+## Project Structure
+
+```
+opencode-cli/
+├── src/                  # TypeScript source
+├── tests/integration/    # BDD tests
+├── pickles/             # Feature specifications
+├── scripts/              # Build scripts
+├── .opencode/           # OpenCode config
+│   ├── context/         # Context files
+│   ├── agent/           # Agent definitions
+│   └── command/         # CLI commands
+└── package.json
+```
+
+## Troubleshooting
+
+### "Command not found: pnpm"
+```bash
+npm install -g pnpm
+```
+
+### TypeScript errors
+```bash
+pnpm install
+pnpm typecheck
+```
+
+### Test failures
+```bash
+pnpm test:cucumber
+```
+
+## Remote Editor Support (Future)
+
+The prototype-server.ts runs an HTTP server and can serve IDE configs to remote editors.
+
+### Supported Editors (Planned)
+
+| Editor | Config Endpoint | Status |
+|--------|----------------|--------|
+| Claude Code | `/ide/claude` | Future |
+| Zed | `/ide/zed/settings.json` | Future |
+| VS Code | `/ide/vscode/extensions.json` | Future |
+| JetBrains | `/ide/jetbrains` | Future |
+| OpenAI | `/ide/openai` | Future |
+| Anthropic | `/ide/anthropic` | Future |
+| Gemini | `/ide/gemini` | Future |
+
+### Usage (Future)
+
+Run `pnpm server` and remote editors can fetch configs:
+
+```bash
+# Example: Fetch VS Code settings
+curl http://localhost:7001/ide/vscode/settings.json
+```
