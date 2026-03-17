@@ -25,10 +25,11 @@
       "name": "opencode-cli",
       "root": "/Users/james/src/prototypes/opencode-cli",
       "scripts": {
+        "build": "tsc",
         "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
-        "server": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts",
-        "server:dev": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts dev",
-        "server:staging": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts staging",
+        "server": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js",
+        "server:dev": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js dev",
+        "server:staging": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js staging",
         "typecheck": "tsc --noEmit",
         "validate": "node scripts/validate-repo.ts",
         "check-deps": "node scripts/check-context-deps.cjs",
@@ -86,6 +87,14 @@
       "url": "http://192.168.1.30:7000",
       "port": 7000,
       "hostname": "192.168.1.30",
+      "enabled": true
+    },
+    {
+      "name": "dev",
+      "type": "local",
+      "url": "http://0.0.0.0:7015",
+      "port": 7015,
+      "hostname": "0.0.0.0",
       "enabled": true
     }
   ],
@@ -268,7 +277,7 @@
     "projectName": "default"
   },
   "metadata": {
-    "lastUpdated": "2026-03-17T05:07:28.709Z",
+    "lastUpdated": "2026-03-17T19:02:02.912Z",
     "autoUpdate": true
   }
 }
