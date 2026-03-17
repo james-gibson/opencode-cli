@@ -1,0 +1,57 @@
+---
+id: p0l4n2-implementation-planner
+title: Implementation Planner Process
+type: feature
+status: draft
+backlog_ref: TASK-PROC.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills: []
+---
+
+# Implementation Planner Process
+
+## Problem
+
+Need a standardized way to plan feature implementation with pickle specifications. Features need:
+- Clear problem statement
+- Solution design
+- Acceptance criteria
+- Implementation notes
+- Subtask breakdown
+
+## Solution
+
+Create Implementation Planner that:
+- Takes feature description as input
+- Generates pickle specification format
+- Supports --self-led flag for self-guided execution
+- Creates subtasks with execution commands
+- Generates cleanup subtasks automatically
+
+## Acceptance Criteria
+
+- [ ] Plan command accepts feature description
+- [ ] Generates pickle format with frontmatter
+- [ ] Supports --self-led flag for autonomous execution
+- [ ] Creates subtask files in .tmp/tasks/
+- [ ] Includes cleanup subtasks
+- [ ] Exit criteria defined for each subtask
+
+## Implementation Notes
+
+- Command location: .opencode/command/plan.md
+- Pickle format: YAML frontmatter + markdown body
+- Task files: .tmp/tasks/{feature}/subtask_NN.json
+- Output directory: Configurable via --output flag
+
+## References
+
+- context:core/processes/task-planning.md
+- pickles/skills/e0q3m5h4-skill-registry.pickle
+
+## See Also
+
+- command:plan
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md

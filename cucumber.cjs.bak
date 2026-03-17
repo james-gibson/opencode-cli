@@ -1,0 +1,10 @@
+module.exports = {
+  paths: ['tests/integration/**/*.feature'],
+  format: ['@cucumber/pretty-formatter', 'progress-bar'],
+  require: ['tests/integration/**/*.steps.ts'],
+  requireModule: ['ts-node/register'],
+  formatOptions: {
+    colorsEnabled: true,
+  },
+  publishQuiet: true,
+};

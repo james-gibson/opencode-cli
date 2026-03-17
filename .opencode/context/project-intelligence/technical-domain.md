@@ -1,108 +1,84 @@
-<!-- Context: project-intelligence/technical | Priority: high | Version: 1.0 | Updated: 2025-01-12 -->
+<!-- Context: project-intelligence/technical | Priority: critical | Version: 1.1 | Updated: 2026-03-17 -->
 
 # Technical Domain
 
-> Document the technical foundation, architecture, and key decisions.
+**Purpose**: Tech stack, architecture, and development patterns for opencode-cli.
+**Last Updated**: 2026-03-17
 
 ## Quick Reference
-
-- **Purpose**: Understand how the project works technically
-- **Update When**: New features, refactoring, tech stack changes
-- **Audience**: Developers, DevOps, technical stakeholders
+**Update Triggers**: Tech stack changes | New patterns | Major refactoring
+**Audience**: Developers, AI agents
 
 ## Primary Stack
-
 | Layer | Technology | Version | Rationale |
 |-------|-----------|---------|-----------|
-| Language | [e.g., TypeScript] | [Version] | [Why this language] |
-| Framework | [e.g., Node.js] | [Version] | [Why this framework] |
-| Database | [e.g., PostgreSQL] | [Version] | [Why this database] |
-| Infrastructure | [e.g., AWS, Vercel] | [N/A] | [Why this infra] |
-| Key Libraries | [List important ones] | [Versions] | [Why each matters] |
+| Language | TypeScript | 5.9.x | Type safety, IDE support |
+| Runtime | Node.js | Latest stable | Cross-platform, npm ecosystem |
+| Package Manager | pnpm | 9.x | Fast installs, workspace support |
+| Testing | Jest + Cucumber | 29.x / 11.x | Unit + BDD integration tests |
+| Build | tsx, ts-node | Latest | TypeScript execution |
+| CLI | Custom | N/A | Debug CLI wrapper |
 
-## Architecture Pattern
-
-```
-Type: [Monolith | Microservices | Serverless | Agent-based | Hybrid]
-Pattern: [Brief description]
-Diagram: [Link to architecture diagram if exists]
-```
-
-### Why This Architecture?
-
-[Explain the business and technical reasons for this architecture choice. What problem does this architecture solve? What were alternatives considered?]
-
-## Project Structure
-
-```
-[Project Root]
-├── src/                    # Source code
-├── tests/                  # Test files
-├── docs/                   # Documentation
-├── scripts/                # Build/deploy scripts
-└── [Other key directories]
+## Code Patterns
+### Test Structure (Jest + Cucumber)
+```typescript
+// tests/integration/*.feature - Gherkin scenarios
+// tests/integration/*.steps.ts - Step definitions
+Given('condition', () => { /* setup */ });
+When('action', () => { /* execute */ });
+Then('assertion', () => { /* verify */ });
 ```
 
-**Key Directories**:
-- `src/` - Contains all application logic organized by [module/feature/domain]
-- `tests/` - [How tests are organized]
-- `docs/` - [What documentation lives here]
-
-## Key Technical Decisions
-
-| Decision | Rationale | Impact |
-|----------|-----------|--------|
-| [Decision 1] | [Why this choice] | [What it enables] |
-| [Decision 2] | [Why this choice] | [What it enables] |
-
-See `decisions-log.md` for full decision history with alternatives.
-
-## Integration Points
-
-| System | Purpose | Protocol | Direction |
-|--------|---------|----------|-----------|
-| [API 1] | [What it does] | [REST/GraphQL/gRPC] | [Inbound/Outbound] |
-| [Database] | [What it stores] | [PostgreSQL/Mongo/etc] | [Internal] |
-| [Service] | [What it provides] | [HTTP/gRPC] | [Outbound] |
-
-## Technical Constraints
-
-| Constraint | Origin | Impact |
-|------------|--------|--------|
-| [Legacy systems] | [Business/Tech] | [What limitation it creates] |
-| [Compliance] | [Regulation] | [What must be followed] |
-| [Performance] | [SLAs] | [What must be met] |
-
-## Development Environment
-
-```
-Setup: [Quick setup command or link]
-Requirements: [What developers need installed]
-Local Dev: [How to run locally]
-Testing: [How to run tests]
+### TypeScript Config
+```json
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true
+  }
+}
 ```
 
-## Deployment
-
+### Package Scripts (package.json)
+```json
+{
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:cucumber": "cucumber-js"
+  }
+}
 ```
-Environment: [Production/Staging/Development]
-Platform: [Where it deploys]
-CI/CD: [Pipeline used]
-Monitoring: [Tools for observability]
-```
 
-## Onboarding Checklist
+## Development Workflow
+1. `pnpm typecheck` - Type check before commit
+2. `pnpm test:cucumber` - Run integration tests
+3. Use `npx` for running local scripts
+4. Test features via `.feature` files in `tests/integration/`
 
-- [ ] Know the primary tech stack
-- [ ] Understand the architecture pattern and why it was chosen
-- [ ] Know the key project directories and their purpose
-- [ ] Understand major technical decisions and rationale
-- [ ] Know integration points and dependencies
-- [ ] Be able to set up local development environment
-- [ ] Know how to run tests and deploy
+## Naming Conventions
+| Type | Convention | Example |
+|------|-----------|---------|
+| Files | kebab-case | `config-manager.ts` |
+| Components | PascalCase | `OpenCodeAgent` |
+| Functions | camelCase | `loadConfig()` |
+| Tests | kebab-case | `tv-episode-agent.steps.ts` |
+
+## Code Standards
+- TypeScript strict mode enabled
+- No inline comments (unless complex logic)
+- Use ESM (`"type": "module"`)
+- Prefer async/await over promises
+- Use `path.resolve()` for file paths
+
+## 📂 Codebase References
+**Implementation**: `src/config-manager.ts` - Config management
+**Tests**: `tests/integration/*.feature` - BDD test scenarios
+**Scripts**: `scripts/validate-repo.ts`, `scripts/demo-config-manager.ts`
 
 ## Related Files
-
-- `business-domain.md` - Why this technical foundation exists
-- `business-tech-bridge.md` - How business needs map to technical solutions
-- `decisions-log.md` - Full decision history with context
+- `business-domain.md` - Project purpose
+- `decisions-log.md` - Architecture decisions
+- `AGENTS.md` - Agent specifications

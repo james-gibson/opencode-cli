@@ -1,0 +1,142 @@
+---
+id: ocd-test-cleanup
+title: Test Cleanup Procedure
+type: process
+status: draft
+backlog_ref: TASK-CLEANUP.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills: []
+---
+
+# Test Cleanup Procedure
+
+## Problem
+
+After running TV Episode Agent integration tests, test artifacts remain in the filesystem:
+- Temp output files
+- Composed agent directories
+- Test agent definitions
+
+These need to be cleaned up to maintain a clean development environment.
+
+## Solution
+
+Define cleanup procedure for test artifacts:
+
+### What to Clean
+
+| Artifact Type | Location | Example |
+|---------------|----------|---------|
+| Temp output files | `.tmp/episode-output/` | `script-*.md`, `metadata.json` |
+| Composed agent directories | `.opencode/agent/composed/tv-episode-agent/` | Subagent definitions |
+| Backup files | `.tmp/` | `*backup*.md` |
+| Test session files | `.tmp/sessions/` | Test session data |
+
+### Where to Clean From
+
+1. **Project root**: `.tmp/episode-output/`
+2. **Composed agents**: `.opencode/agent/composed/tv-episode-agent/`
+3. **Backup directory**: `.tmp/`
+
+### Cleanup Procedure
+
+#### Step 1: Remove Temp Output Files
+
+```bash
+rm -rf .tmp/episode-output/
+```
+
+#### Step 2: Remove Composed Agent Directory
+
+```bash
+rm -rf .opencode/agent/composed/tv-episode-agent/
+```
+
+#### Step 3: Remove Backup Files
+
+```bash
+rm -f .tmp/*backup*.md
+```
+
+#### Step 4: Verify Cleanup
+
+```bash
+# Check output directory
+ls -la .tmp/episode-output/ 2>/dev/null || echo "Directory cleaned"
+
+# Check composed agents
+ls -la .opencode/agent/composed/tv-episode-agent/ 2>/dev/null || echo "Directory cleaned"
+
+# Check backups
+ls .tmp/*backup*.md 2>/dev/null || echo "No backup files"
+```
+
+### Verification Checklist
+
+- [ ] `.tmp/episode-output/` is empty or removed
+- [ ] `.opencode/agent/composed/tv-episode-agent/` is removed
+- [ ] No backup files in `.tmp/`
+- [ ] No test session files remain
+
+## Acceptance Criteria
+
+- [ ] All temp output files removed
+- [ ] Composed agent directories removed
+- [ ] Backup files removed
+- [ ] Verification commands pass
+- [ ] No orphaned files remain
+
+## Implementation Notes
+
+- Use `rm -rf` for directories
+- Use `rm -f` for files (ignore if not exist)
+- Always verify after cleanup
+- Consider using `.gitignore` to prevent accidental commits
+
+## Automated Cleanup Script
+
+```bash
+#!/bin/bash
+set -e
+
+echo "Cleaning up TV Episode Agent test artifacts..."
+
+# Remove output directory
+if [ -d ".tmp/episode-output/" ]; then
+  echo "Removing .tmp/episode-output/"
+  rm -rf .tmp/episode-output/
+fi
+
+# Remove composed agent
+if [ -d ".opencode/agent/composed/tv-episode-agent/" ]; then
+  echo "Removing composed agent directory"
+  rm -rf .opencode/agent/composed/tv-episode-agent/
+fi
+
+# Remove backup files
+if ls .tmp/*backup*.md 1> /dev/null 2>&1; then
+  echo "Removing backup files"
+  rm -f .tmp/*backup*.md
+fi
+
+echo "Cleanup complete!"
+
+# Verify
+echo "Verifying cleanup..."
+[ ! -d ".tmp/episode-output/" ] && echo "✓ Output directory cleaned"
+[ ! -d ".opencode/agent/composed/tv-episode-agent/" ] && echo "✓ Composed agent cleaned"
+! ls .tmp/*backup*.md 1> /dev/null 2>&1 && echo "✓ Backup files cleaned"
+```
+
+## References
+
+- context:core/processes/task-planning.md
+- pickles/agents/ocd-tv-episode-agent.pickle
+- .opencode/docs/guides/create-tv-episode-agent.md
+
+## See Also
+
+- pickles/proc/p0l4n2-implementation-planner.pickle
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md

@@ -290,6 +290,21 @@
         ],
         "dependencies": [],
         "category": "openagents-repo"
+      },
+      {
+        "id": "cmd:plan",
+        "name": "plan",
+        "type": "command",
+        "path": ".opencode/command/plan.md",
+        "description": "Process planning command that generates pickle specifications from feature ideas",
+        "tags": [
+          "planning",
+          "pickle",
+          "feature",
+          "process"
+        ],
+        "dependencies": [],
+        "category": "openagents-repo"
       }
     ],
     "tools": [],

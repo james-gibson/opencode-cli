@@ -1,0 +1,97 @@
+---
+id: ocd-tv-episode-agent
+title: TV Episode Script Agent
+type: feature
+status: draft
+backlog_ref: TASK-TV-EPISODE.1
+created: 2026-03-16
+updated: 2026-03-16
+pickles: []
+skills:
+  - task-management
+---
+
+# TV Episode Script Agent
+
+## Problem
+
+Need an agent that can generate TV episode scripts with multiple subagents working together to create content.
+
+## Solution
+
+Create TV Episode Script Agent with:
+- ScriptWriter subagent for writing dialogue
+- EditorAgent subagent for editing and refinement
+- CounterAgent subagent for counting and enumeration
+- Configurable output directory for generated scripts
+- /action command to trigger script generation
+
+### Subagents
+
+#### ScriptWriter
+- Role: Write episode script dialogue
+- Skills: creative-writing, script-format
+- Focus: Character voices, scene descriptions
+
+#### EditorAgent  
+- Role: Edit and refine scripts
+- Skills: editing, continuity-checking
+- Focus: Pacing, flow, consistency
+
+#### CounterAgent
+- Role: Count elements in scripts
+- Skills: counting, enumeration
+- Focus: Track count of items, lines, scenes
+
+### Example Scenario
+
+**Sesame Street + Count Dracula counting to 10**
+
+```
+Title: Counting with Count Dracula
+Characters: Count Dracula, Elmo, Grover
+Setting: Sesame Street
+
+[Scene 1]
+Count: "Welcome to Sesame Street! Today we will count to 10!"
+Elmo: "Yay! Count with the Count!"
+
+[Scene 2]
+Count: "One... Two... Three..."
+Grover: "Oh, wonderful counting, Mr. Count!"
+
+[...continues to 10...]
+
+[Scene 10]
+Count: "TEN! Oh, ah, ah, ah!"
+All: "Happy counting!"
+```
+
+## Acceptance Criteria
+
+- [ ] TV Episode Agent pickle created
+- [ ] ScriptWriter subagent defined
+- [ ] EditorAgent subagent defined
+- [ ] CounterAgent subagent defined
+- [ ] Scenario: Sesame Street + Count Dracula counting to 10
+- [ ] /action command generates script
+- [ ] Output goes to configurable temp directory
+- [ ] Uses ocd- prefix for project-specific feature
+
+## Implementation Notes
+
+- Agent location: .opencode/agent/composed/tv-episode-agent/
+- Output directory: Configurable via --output flag (default: .tmp/episode-output/)
+- Script format: Markdown with scene headers
+- Uses pickle format for agent definition
+
+## References
+
+- pickles/skills/e0q3m5h4-skill-registry.pickle
+- context:core/processes/task-planning.md
+- .opencode/skills/task-management/
+
+## See Also
+
+- command:plan
+- pickled-notes/decisions/47e8a1b2-phase1-completion.md
