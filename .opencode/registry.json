@@ -546,6 +546,164 @@
         ],
         "dependencies": [],
         "category": "infrastructure"
+      },
+      {
+        "id": "skill:npm-version",
+        "name": "NPM Version Checker",
+        "type": "skill",
+        "path": ".opencode/skills/npm-version/SKILL.md",
+        "description": "Check npm package versions - local, latest, and outdated. Verify package versions before debugging or upgrading.",
+        "personality": {
+          "style": "utilitarian",
+          "communication": "concise",
+          "focus": "versions"
+        },
+        "tags": [
+          "skill",
+          "npm",
+          "versions",
+          "packages",
+          "dependencies"
+        ],
+        "commands": [
+          {
+            "name": "check",
+            "path": ".opencode/skills/npm-version/check.sh",
+            "description": "Check installed version of a package"
+          },
+          {
+            "name": "latest",
+            "path": ".opencode/skills/npm-version/latest.sh",
+            "description": "Check latest available version from npm"
+          },
+          {
+            "name": "outdated",
+            "path": ".opencode/skills/npm-version/outdated.sh",
+            "description": "List all outdated packages"
+          },
+          {
+            "name": "report",
+            "path": ".opencode/skills/npm-version/report.sh",
+            "description": "Full version report for a package"
+          }
+        ],
+        "dependencies": [],
+        "category": "development"
+      },
+      {
+        "id": "skill:mcp-service",
+        "name": "MCP Service Manager",
+        "type": "skill",
+        "path": ".opencode/skills/mcp-service/SKILL.md",
+        "description": "Manage MCP services - start, stop, restart, enable, disable, and check status. Essential for debugging MCP connection issues.",
+        "personality": {
+          "style": "operational",
+          "communication": "direct",
+          "focus": "service-management"
+        },
+        "tags": [
+          "skill",
+          "mcp",
+          "services",
+          "debugging",
+          "process"
+        ],
+        "commands": [
+          {
+            "name": "start",
+            "path": ".opencode/skills/mcp-service/start.sh",
+            "description": "Start an MCP service"
+          },
+          {
+            "name": "stop",
+            "path": ".opencode/skills/mcp-service/stop.sh",
+            "description": "Stop an MCP service"
+          },
+          {
+            "name": "status",
+            "path": ".opencode/skills/mcp-service/status.sh",
+            "description": "Check service status"
+          },
+          {
+            "name": "restart",
+            "path": ".opencode/skills/mcp-service/restart.sh",
+            "description": "Restart an MCP service"
+          },
+          {
+            "name": "health",
+            "path": ".opencode/skills/mcp-service/health.sh",
+            "description": "Health check MCP endpoint"
+          },
+          {
+            "name": "list",
+            "path": ".opencode/skills/mcp-service/list.sh",
+            "description": "List running MCP services"
+          },
+          {
+            "name": "toggle",
+            "path": ".opencode/skills/mcp-service/toggle.sh",
+            "description": "Enable/disable MCP in agent config"
+          }
+        ],
+        "dependencies": [],
+        "category": "development"
+      },
+      {
+        "id": "skill:session-share",
+        "name": "Session Share",
+        "type": "skill",
+        "path": ".opencode/skills/session-share/SKILL.md",
+        "description": "Generate shareable session join links. Share session IDs with team members so they can join your session.",
+        "personality": {
+          "style": "helpful",
+          "communication": "direct",
+          "focus": "collaboration"
+        },
+        "tags": [
+          "skill",
+          "session",
+          "share",
+          "join",
+          "collaboration"
+        ],
+        "commands": [
+          {
+            "name": "share",
+            "path": ".opencode/skills/session-share/share.sh",
+            "description": "Generate session join link"
+          }
+        ],
+        "dependencies": [],
+        "category": "collaboration"
+      },
+      {
+        "id": "skill:quick-brown-fox",
+        "name": "Quick Brown Fox",
+        "type": "skill",
+        "path": ".opencode/skills/quick-brown-fox/SKILL.md",
+        "description": "Hello world demo of all placeholder types: SECRET, FILE, TIME, VAR, UUID, PICKLE with primary, redacted, hash, and honeypot resolvers.",
+        "personality": {
+          "style": "educational",
+          "communication": "demonstrative",
+          "focus": "placeholders"
+        },
+        "tags": [
+          "skill",
+          "placeholder",
+          "demo",
+          "honeypot",
+          "redaction",
+          "security"
+        ],
+        "commands": [
+          {
+            "name": "demo",
+            "path": ".opencode/skills/quick-brown-fox/demo.sh",
+            "description": "Run placeholder demo with modes: primary, redacted, honeypot, integrity, all"
+          }
+        ],
+        "dependencies": [],
+        "category": "demonstration"
       }
     ]
   },

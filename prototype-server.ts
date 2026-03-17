@@ -19,6 +19,59 @@ import type {
   McpConfig,
 } from "./src/config-manager.js";
 
+// Helper to spawn monitored MCP process
+function spawnMonitoredMcp(
+  name: string,
+  command: string[],
+  options: { cwd?: string; env?: Record<string, string> } = {},
+  onExit?: (code: number | null, signal: string | null) => void,
+): ReturnType<typeof spawn> {
+  const cmd = command[0];
+  const args = command.slice(1);
+  if (!cmd) {
+    throw new Error(`No command specified for MCP service '${name}'`);
+  }
+  const proc: ReturnType<typeof spawn> = spawn(cmd, args, {
+    stdio: "inherit",
+    ...options,
+  } as Parameters<typeof spawn>[2]);
+
+  proc.on('exit', (code: number | null, signal: string | null) => {
+    const reason = signal ? `signal: ${signal}` : `code: ${code}`;
+    console.log(`\n[MONITOR] MCP service '${name}' terminated (${reason})`);
+    onExit?.(code, signal);
+  });
+
+  proc.on('error', (err: Error) => {
+    console.log(`\n[MONITOR] MCP service '${name}' error: ${err.message}`);
+  });
+
+  console.log(`[MONITOR] MCP service '${name}' started (PID: ${proc.pid})`);
+  return proc;
+}
+
+// Check if a local MCP process is still running by PID
+function isProcessRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Health check for local MCP HTTP server
+async function checkLocalMcpHealth(url: string): Promise<boolean> {
+  try {
+    const fetchModule = await import("node-fetch");
+    const fetch = fetchModule.default;
+    const resp = await fetch(`${url}/health`, { method: 'GET' });
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
 function getLocalIp() {
   const interfaces = os.networkInterfaces();
   for (const name of Object.keys(interfaces)) {
@@ -352,9 +405,16 @@ async function startDevServer(): Promise<void> {
     );
 
     // Spawn control MCP separately with HTTP (--debug) for remote registration
-    const controlMcpProc = spawn(
-      "npx",
+    const controlMcpUrl = `http://${getLocalIp()}:${DEV_PORT + 3}/mcp`;
+    const mcpServiceName = "dev-runtime-control";
+
+    // Track MCP process for monitoring
+    let controlMcpPid: number | null = null;
+
+    const controlMcpProc = spawnMonitoredMcp(
+      mcpServiceName,
       [
+        "npx",
         "tsx",
         "./control-mcp-wrapper.ts",
         "--debug",
@@ -365,11 +425,13 @@ async function startDevServer(): Promise<void> {
         "--remote-url",
         "http://192.168.1.30:7000",
       ],
-      {
-        stdio: "inherit",
+      {},
+      (code, signal) => {
+        controlMcpPid = null;
+        console.log(`[MONITOR] ${mcpServiceName} exited - will skip local checks`);
       },
     );
-    console.log(`Control MCP started with HTTP on port ${DEV_PORT + 3}`);
+    controlMcpPid = controlMcpProc.pid ?? null;
 
     // Wait for control MCP to be ready
     await new Promise((r) => setTimeout(r, 3000));
@@ -381,9 +443,7 @@ async function startDevServer(): Promise<void> {
 
     // Register control MCP with remote for dynamic MCP functionality
     const fetch = (await import("node-fetch")).default;
-    const localIp = getLocalIp();
 
-    const controlMcpUrl = `http://${localIp}:${DEV_PORT + 3}/mcp`;
     const controlPostBody = {
       name: "dev-runtime-control",
       config: {
@@ -450,13 +510,23 @@ async function startDevServer(): Promise<void> {
     console.log("\n--- Starting reconnection monitor ---");
     console.log("Monitoring DEV MCP connections every 30 seconds...");
 
-    const mcpConfigs = [{ name: "dev-runtime-control", url: controlMcpUrl }];
+    const mcpConfigs = [{ name: "dev-runtime-control", url: controlMcpUrl, pid: controlMcpPid }];
 
     const reconnectInterval = setInterval(async () => {
       try {
-        const status = await checkMcpStatus(fetch, "http://192.168.1.30:7000");
-
         for (const mcp of mcpConfigs) {
+          // First check if local process is still running
+          const localRunning = mcp.pid ? isProcessRunning(mcp.pid) : false;
+          
+          if (!localRunning) {
+            console.log(
+              `[Monitor] ${mcp.name} local process ${mcp.pid ? `(PID: ${mcp.pid})` : ''} is NOT running - skipping remote check`
+            );
+            continue;
+          }
+
+          // Local process is running, check remote status
+          const status = await checkMcpStatus(fetch, "http://192.168.1.30:7000");
           const mcpStatus = status[mcp.name];
 
           if (!mcpStatus || mcpStatus.status !== "connected") {
@@ -516,8 +586,131 @@ export async function startServer() {
 
   if (mode === "dev") {
     await startDevServer();
+  } else if (mode === "share") {
+    await shareSession();
   } else {
     await startStagingServer();
+  }
+}
+
+// Fetch sessions from a remote server
+async function fetchRemoteSessions(serverUrl: string): Promise<any[]> {
+  try {
+    const fetch = (await import("node-fetch")).default;
+    const resp = await fetch(`${serverUrl}/sessions`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (resp.ok) {
+      const data = await resp.json() as { sessions?: any[] };
+      return data.sessions || [];
+    }
+  } catch {
+    // Server unreachable - will fall back to local config
+  }
+  return [];
+}
+
+// Share current session - generates a join link
+async function shareSession() {
+  const config = initializeConfig();
+  
+  // Parse arguments: prototype-server.ts share [server-url] [session-id]
+  let serverUrl = process.argv[3] || "http://192.168.1.30:7000";
+  let sessionId = process.argv[4] || "";
+  
+  // Get local IP for display
+  const localIp = getLocalIp();
+  
+  // Try to fetch sessions from remote server first
+  let sessions = await fetchRemoteSessions(serverUrl);
+  let source = "remote";
+  
+  // If remote fails, fall back to local config
+  if (sessions.length === 0) {
+    sessions = config.sessions;
+    source = "local";
+  }
+  
+  // Filter by session ID if provided
+  let targetSessions = sessions;
+  if (sessionId) {
+    targetSessions = sessions.filter((s: any) => s.id === sessionId);
+  }
+  
+  if (targetSessions.length === 0) {
+    console.log("No active sessions found.");
+    console.log("");
+    
+    if (source === "remote") {
+      console.log("Could not connect to remote server.");
+      console.log("");
+      console.log("To start a local server:");
+      console.log("  npx tsx prototype-server.ts dev");
+      console.log("");
+      console.log("Or check if the remote server is running:");
+      console.log(`  curl ${serverUrl}/health`);
+    } else {
+      console.log("To start a server and create a session:");
+      console.log("  npx tsx prototype-server.ts dev");
+      console.log("");
+      console.log("Then use 'share' to generate a join link:");
+      console.log("  npx tsx prototype-server.ts share");
+    }
+    return;
+  }
+  
+  // Use the most recent session if none specified
+  const latestSession = sessionId ? targetSessions[0] : targetSessions[targetSessions.length - 1];
+  
+  console.log("\n=== Share Session ===\n");
+  console.log(`Session: ${latestSession.title}`);
+  console.log(`Session ID: ${latestSession.id}`);
+  console.log(`Project: ${latestSession.projectId || latestSession.project || 'unknown'}`);
+  console.log(`Source: ${source === 'remote' ? 'connected server' : 'local config'}`);
+  console.log("");
+  console.log("--- Join Commands ---\n");
+  console.log("To join this session from another machine:");
+  console.log("");
+  console.log(`  # Using the join ID directly:`);
+  console.log(`  ./cli.sh --url ${serverUrl} --session ${latestSession.id}`);
+  console.log("");
+  console.log(`  # Or with short flags:`);
+  console.log(`  ./cli.sh --url ${serverUrl} -s ${latestSession.id}`);
+  console.log("");
+  console.log("--- Quick Share Link ---");
+  console.log("");
+  console.log(`  ${serverUrl}/join/${latestSession.id}`);
+  console.log("");
+  console.log("--- Local Network ---");
+  console.log("");
+  console.log(`  # From same network (auto-discovered):`);
+  console.log(`  ./cli.sh --session ${latestSession.id}`);
+  console.log("");
+  console.log(`  # Or connect to local dev server:`);
+  console.log(`  ./cli.sh --port 7005 --session ${latestSession.id}`);
+  console.log("");
+  
+  // If no session ID was specified, show all available sessions
+  if (!sessionId && sessions.length > 1) {
+    console.log("--- Available Sessions ---");
+    console.log("");
+    // Deduplicate by ID
+    const seen = new Set<string>();
+    for (const s of sessions) {
+      const id = s.id || s.ID;
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        console.log(`  ${id} - ${s.title} (${s.projectId || s.project || 'no project'})`);
+      }
+    }
+    console.log("");
+    console.log("To share a specific session:");
+    const firstSession = sessions[0];
+    if (firstSession) {
+      const firstId = firstSession.id || firstSession.ID;
+      console.log(`  npx tsx prototype-server.ts share ${serverUrl} ${firstId}`);
+    }
   }
 }
 

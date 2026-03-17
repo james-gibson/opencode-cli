@@ -31,7 +31,9 @@
         "server:staging": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts staging",
         "typecheck": "tsc --noEmit",
         "validate": "node scripts/validate-repo.ts",
-        "check-deps": "node scripts/check-context-deps.cjs"
+        "check-deps": "node scripts/check-context-deps.cjs",
+        "test": "jest",
+        "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts"
       }
     },
     {
@@ -245,6 +247,20 @@
         "mcp-server",
         "context-library"
       ]
+    },
+    {
+      "name": "echo-tools",
+      "type": "local",
+      "command": [
+        "npx",
+        "tsx",
+        "mcp-servers/echo-server.ts",
+        "--http"
+      ],
+      "enabled": true,
+      "projects": [
+        "opencode-cli"
+      ]
     }
   ],
   "defaults": {
@@ -252,7 +268,7 @@
     "projectName": "default"
   },
   "metadata": {
-    "lastUpdated": "2026-03-16T18:51:47.543Z",
+    "lastUpdated": "2026-03-17T05:07:28.709Z",
     "autoUpdate": true
   }
 }
