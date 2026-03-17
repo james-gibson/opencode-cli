@@ -29,6 +29,7 @@ COMMANDS:
   context <feature]             Show bounded context breakdown
   contracts <feature]           Show contract dependencies
   migrate <feature> [options]   Migrate to enhanced schema
+  pricing [options]             Show spot pricing + cost comparison
   sync [feature]               Sync tasks to backlog.md (creates backlog entries)
   sync --dry-run               Preview sync without creating backlog entries
   help                          Show this help message
@@ -48,6 +49,7 @@ EXAMPLES:
   ./router.sh deps my-feature 05
   ./router.sh complete my-feature 05 "Implemented auth module"
   ./router.sh validate
+  ./router.sh pricing
   ./router.sh context my-feature
   ./router.sh contracts my-feature
   ./router.sh migrate my-feature
@@ -62,6 +64,7 @@ FEATURES:
   ✓ Identify blocked tasks
   ✓ Mark subtasks complete with summaries
   ✓ Validate task integrity
+  ✓ Surface spot pricing + self-host comparison
   ✓ Show bounded context breakdown
   ✓ Show contract dependencies
   ✓ Migrate to enhanced schema
@@ -113,6 +116,9 @@ case "$1" in
     ;;
   sync)
     cd "$PROJECT_ROOT" && npx ts-node "$CLI_SCRIPT" "$@"
+    ;;
+  pricing)
+    cd "$PROJECT_ROOT" && npx tsx "$SCRIPT_DIR/scripts/pricing-cli.ts" "${@:2}"
     ;;
   *)
     # Run the task CLI with all arguments

@@ -50,6 +50,12 @@ bash .opencode/skills/task-management/router.sh complete <feature> <seq> "summar
 
 # Validate all tasks
 bash .opencode/skills/task-management/router.sh validate
+
+# View latest spot pricing vs self-host cost
+bash .opencode/skills/task-management/router.sh pricing --refresh
+
+# Emit the shared MCP payload as JSON
+bash .opencode/skills/task-management/router.sh pricing --render react-card --theme dark --json
 ```
 
 ### Command Reference
@@ -63,7 +69,50 @@ bash .opencode/skills/task-management/router.sh validate
 | `blocked [feature]` | Show blocked tasks and why |
 | `complete <feature> <seq> "summary"` | Mark subtask complete with summary |
 | `validate [feature]` | Validate JSON files and dependencies |
+| `pricing [options]` | Show spot pricing + cost comparison (use `--refresh`, `--tokens`, `--preset`) |
 | `help` | Show help message |
+
+---
+
+### Pricing Command
+
+The `pricing` command fetches the OpenAI spot pricing table (flex/batch tiers), normalizes input/output costs per 1M tokens, and compares monthly cloud spend with a self-host baseline so you can tune scheduling/batch jobs for nano (yes/no) and large (web component) responses.
+
+It now builds the same host-agnostic payload used by remote HTTP MCP clients. Rich hosts can request `react-card` or `web-component`, while every response still includes a markdown table fallback.
+
+#### Flags
+
+- `--refresh` forces a live fetch and rebuilds `.tmp/pricing-cache/` (default TTL is 24 hours).
+- `--preset <name>` runs the model for a single preset (`nano`, `large`, `balanced`). Without this flag the CLI shows all three scenarios in one report.
+- `--tokens nano=NUM,large=NUM` overrides the tokens-per-request assumption for each scenario (also works with `balanced`).
+- `--render <target>` chooses `react-card`, `web-component`, or `markdown` for the shared payload metadata. CLI defaults to `markdown`.
+- `--theme <mode>` chooses `host`, `light`, `dark`, or `system` for renderer-aware hosts.
+- `--json` prints the full shared payload used by remote HTTP MCP instead of only the markdown fallback.
+
+Example:
+
+```bash
+bash .opencode/skills/task-management/router.sh pricing --tokens nano=30,large=2200
+
+bash .opencode/skills/task-management/router.sh pricing --render react-card --theme dark --json
+```
+
+Output includes:
+
+- A spot pricing table (model, tier, short/long context input + output costs) using the most economical flex/batch rows.
+- A cost comparison table (monthly tokens, cloud cost, self-host estimate based on A100 + storage/bandwidth, and cloud/self-host ratio).
+- Metadata (source URL, cache freshness, requested/resolved renderer, requested/resolved theme) plus guidance for forcing a refresh when the cached data ages beyond a day.
+
+### Host-Side Renderer Stubs
+
+The shared pricing payload now has two starter renderers under `src/pricing/`:
+
+- `src/pricing/PricingComparisonCard.tsx` - React card component for Apps SDK-style rich hosts
+- `src/pricing/pricing-card-element.tsx` - `ocd-pricing-comparison-card` custom element registration stub for browser hosts
+- `src/pricing/apps-sdk-adapter.tsx` - React element + static markup helpers
+- `src/pricing/browser-adapter.ts` - browser host registration helpers
+
+These stubs intentionally consume the same host-agnostic payload produced by remote HTTP MCP. Hosts that cannot mount a rich renderer should use `fallback.markdownTable`.
 
 ---
 

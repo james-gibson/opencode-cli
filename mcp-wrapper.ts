@@ -3,6 +3,9 @@ import { createInterface } from "node:readline";
 import path from "node:path";
 import { spawn as nodeSpawn } from "node:child_process";
 import fs from "node:fs";
+import { buildPricingResponsePayload } from "./src/pricing/payload-builder.js";
+import { normalizePricingToolRequest } from "./src/pricing/request.js";
+import { PRICING_TOOL_NAME } from "./src/pricing/types.js";
 
 const args = process.argv.slice(2);
 const getArg = (flag: string, defaultVal: string) => {
@@ -132,6 +135,29 @@ async function handleJsonRpc(req: JsonRpcRequest): Promise<JsonRpcResponse> {
       { name: "tools_reload", description: "Reload all loaded modules by clearing require cache and reinitializing tools", inputSchema: { type: "object" } },
       { name: "tools_legend", description: "Get a detailed summary (legend) of all configured tools and usage guidelines", inputSchema: { type: "object" } },
       { name: "tools_navigate", description: "Generate a narrative plan to achieve a goal using available tools, without making code changes", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } },
+      {
+        name: PRICING_TOOL_NAME,
+        description: "Return structured pricing payload for multi-host rendering with markdown fallback",
+        inputSchema: {
+          type: "object",
+          properties: {
+            preset: { type: "string", enum: ["nano", "large", "balanced"] },
+            renderTarget: { type: "string", enum: ["react-card", "web-component", "markdown"] },
+            uiTheme: { type: "string", enum: ["host", "light", "dark", "system"] },
+            refresh: { type: "boolean" },
+            overrides: {
+              type: "object",
+              additionalProperties: {
+                type: "object",
+                properties: {
+                  tokensPerRequest: { type: "number" },
+                  requestsPerDay: { type: "number" },
+                },
+              },
+            },
+          },
+        },
+      },
     ];
 
     const npmScriptTools = projectMetadata ? Object.entries(projectMetadata.scripts).map(([name, cmd]) => ({
@@ -197,6 +223,14 @@ async function handleJsonRpc(req: JsonRpcRequest): Promise<JsonRpcResponse> {
         case "tools_navigate": {
           // Implement tools_navigate logic here (generate narrative plan)
           result = { success: true, message: "Tools navigate generated (mock)" };
+          break;
+        }
+        case PRICING_TOOL_NAME: {
+          const normalized = normalizePricingToolRequest(args);
+          if (normalized.error || !normalized.request) {
+            return validationError(normalized.error ?? `${PRICING_TOOL_NAME} received invalid arguments`);
+          }
+          result = await buildPricingResponsePayload(normalized.request);
           break;
         }
         case "test/execute_plan": {

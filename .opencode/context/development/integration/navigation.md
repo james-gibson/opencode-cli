@@ -1,38 +1,47 @@
-<!-- Context: development/navigation | Priority: critical | Version: 1.0 | Updated: 2026-02-15 -->
+<!-- Context: development/integration | Priority: high | Version: 1.1 | Updated: 2026-03-17 -->
 
 # Integration Navigation
 
-**Purpose**: Connecting systems and services
+**Purpose**: Integration contracts and shared payload behavior for connected systems.
 
-**Status**: 🚧 Placeholder - Content coming soon
+**Last Updated**: 2026-03-17
 
 ---
 
-## Planned Structure
+## Quick Navigation
 
-```
-integration/
-├── navigation.md
-│
-├── package-management/
-│   ├── npm-patterns.md
-│   ├── pnpm-patterns.md
-│   └── monorepo-patterns.md
-│
-├── api-integration/
-│   ├── rest-client-patterns.md
-│   ├── error-handling.md
-│   └── retry-strategies.md
-│
-└── third-party-services/
-    ├── stripe-integration.md
-    ├── sendgrid-integration.md
-    └── cloudinary-integration.md
-```
+### Lookup
+| File | Description | Priority |
+|------|-------------|----------|
+| `lookup/pricing-response-payload.md` | Multi-host pricing payload contract | high |
+
+### Concepts / Examples / Guides / Errors
+| Folder | Status |
+|--------|--------|
+| `concepts/` | _(No files yet)_ |
+| `examples/` | _(No files yet)_ |
+| `guides/` | _(No files yet)_ |
+| `errors/` | _(No files yet)_ |
+
+---
+
+## Loading Strategy
+
+**For pricing payload or renderer work**:
+1. Load `lookup/pricing-response-payload.md`
+2. Follow the linked implementation files in `src/pricing/` and `mcp-wrapper.ts`
+
+---
+
+## Scope
+
+- Remote HTTP MCP payload contracts
+- Host-agnostic renderer selection
+- Theme and fallback resolution rules
 
 ---
 
 ## Related Context
 
-- **Backend Navigation** → `../backend-navigation.md`
-- **API Design** → `../principles/api-design.md`
+- `../backend/navigation.md` - Backend integration context
+- `../principles/navigation.md` - Shared development principles

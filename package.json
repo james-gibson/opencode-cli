@@ -8,29 +8,37 @@
   },
   "exports": {
     ".": "./src/cli.ts",
-    "./skills": "./src/skills.ts"
+    "./skills": "./src/skills.ts",
+    "./pricing": "./src/pricing/index.ts"
   },
   "files": [
     "bin",
     "src"
   ],
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@types/cheerio": "^0.22.35",
+    "cheerio": "^1.2.0",
     "ignore": "^7",
-    "node-fetch": "^3.3.2",
-    "opencode-ai": "^1.2.24"
+    "node-fetch": "^2.7.0",
+    "opencode-ai": "^1.2.24",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
   },
   "engines": {
     "node": ">=20.6.0"
   },
   "scripts": {
+    "build": "tsc",
     "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
-    "server": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts",
-    "server:dev": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts dev",
-    "server:staging": "OPENCODE_SERVER_PASSWORD=42 npx tsx prototype-server.ts staging",
+    "server": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js",
+    "server:dev": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js dev",
+    "server:staging": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js staging",
     "typecheck": "tsc --noEmit",
     "validate": "node scripts/validate-repo.ts",
     "check-deps": "node scripts/check-context-deps.cjs",
     "test": "jest",
+    "test:pricing": "tsx tests/pricing/payload-builder.test.ts && tsx tests/pricing/renderers.test.tsx && tsx .opencode/skills/task-management/scripts/pricing-service.test.ts",
     "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts"
   },
   "devDependencies": {
@@ -38,12 +46,15 @@
     "@cucumber/pretty-formatter": "^1.0.1",
     "@opencode-ai/sdk": "^1.2.24",
     "@types/node": "^20",
+    "@types/node-fetch": "^2.6.13",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "backlog.md": "^1.40.0",
     "jest": "^29.7.0",
     "jest-config": "^29.7.0",
     "ts-jest": "^29.2.0",
     "ts-node": "^10.9.2",
-    "tsx": "^4.21.0",
+    "tsx": "^3.14.0",
     "typescript": "^5.9.3"
   }
 }
