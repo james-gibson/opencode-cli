@@ -3,6 +3,7 @@ id: ocd-tv-episode-agent
 title: TV Episode Script Agent
 type: feature
 status: draft
+mode: all
 backlog_ref: TASK-TV-EPISODE.1
 created: 2026-03-16
 updated: 2026-03-16
@@ -33,7 +34,7 @@ Create TV Episode Script Agent with:
 - Skills: creative-writing, script-format
 - Focus: Character voices, scene descriptions
 
-#### EditorAgent  
+#### EditorAgent
 - Role: Edit and refine scripts
 - Skills: editing, continuity-checking
 - Focus: Pacing, flow, consistency

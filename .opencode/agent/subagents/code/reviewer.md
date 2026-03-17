@@ -12,6 +12,18 @@ permission:
     "**/*": "deny"
   task:
     contextscout: "allow"
+mcp:
+  servers:
+    - name: echo
+      type: local
+      command: ["npx", "tsx", "mcp-servers/echo-server.ts", "--http"]
+      url: http://localhost:3001/mcp
+      health: http://localhost:3001/health
+      tools:
+        - echo
+        - ping
+        - kitchen_sink
+      enabled: true
 ---
 
 # CodeReviewer

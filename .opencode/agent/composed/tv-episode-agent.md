@@ -2,7 +2,7 @@
 id: tv-episode-agent
 name: TV Episode Script Agent
 type: agent
-mode: composed
+mode: all
 subagents:
   - script-writer
   - editor-agent
