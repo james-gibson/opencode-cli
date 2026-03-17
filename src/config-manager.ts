@@ -37,12 +37,29 @@ export interface McpConfig {
   projects: string[]; // Project names
 }
 
+export interface KnockKnockKey {
+  name: string;
+  permissions: {
+    mcp_tools: string[];
+    agents: string[];
+    session?: {
+      max_active?: number;
+      duration_minutes?: number;
+    };
+    read_only?: boolean;
+    network?: {
+      allowed_hosts?: string[];
+    };
+  };
+}
+
 export interface ConfigSchema {
   version: string;
   projects: ProjectConfig[];
   servers: ServerConfig[];
   sessions: SessionConfig[];
   mcps: McpConfig[];
+  knock_knock_keys?: Record<string, KnockKnockKey>;
   defaults: {
     serverName: string;
     projectName: string;
@@ -100,6 +117,26 @@ export function initializeConfig(): ConfigSchema {
     servers: [],
     sessions: [],
     mcps: [],
+    knock_knock_keys: {
+      "default-key": {
+        name: "Default Access",
+        permissions: {
+          mcp_tools: ["*"],
+          agents: ["*"],
+          session: { max_active: 5, duration_minutes: 480 },
+          read_only: false,
+        },
+      },
+      "readonly-key": {
+        name: "Read Only Access",
+        permissions: {
+          mcp_tools: ["echo"],
+          agents: [],
+          session: { max_active: 3, duration_minutes: 60 },
+          read_only: true,
+        },
+      },
+    },
     defaults: {
       serverName: "local",
       projectName: "default",
@@ -122,6 +159,28 @@ export function migrateConfig(config: ConfigSchema): ConfigSchema {
     // Add any new required fields here
     if (!config.metadata) {
       config.metadata = { lastUpdated: new Date(), autoUpdate: true };
+    }
+    if (!config.knock_knock_keys) {
+      config.knock_knock_keys = {
+        "default-key": {
+          name: "Default Access",
+          permissions: {
+            mcp_tools: ["*"],
+            agents: ["*"],
+            session: { max_active: 5, duration_minutes: 480 },
+            read_only: false,
+          },
+        },
+        "readonly-key": {
+          name: "Read Only Access",
+          permissions: {
+            mcp_tools: ["echo"],
+            agents: [],
+            session: { max_active: 3, duration_minutes: 60 },
+            read_only: true,
+          },
+        },
+      };
     }
     saveConfigFile(config);
   }

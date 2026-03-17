@@ -1,0 +1,119 @@
+---
+id: mcp-test-harness
+title: MCP Test Harness for Gherkin Features
+type: feature
+status: draft
+backlog_ref: 
+created: 2026-03-17
+updated: 2026-03-17
+pickles: []
+skills: []
+---
+
+# MCP Test Harness for Gherkin Features
+
+## Problem
+
+Current cucumber tests for MCP servers require either:
+1. A simplified inline HTTP server with hardcoded responses (doesn't test real MCP behavior)
+2. Pre-running external servers (breaks test isolation)
+
+There's no way to test arbitrary MCP servers generically within cucumber scenarios.
+
+## Solution
+
+Create an MCP Test Harness that:
+1. Starts any MCP server (stdio or HTTP) as a subprocess
+2. Exposes all MCP tools via HTTP endpoints
+3. Handles JSON-RPC tool calls from test steps
+4. Provides Gherkin-formatted introspection via `describe` equivalent
+
+## Requirements
+
+### Core Features
+
+| Feature | Description |
+|---------|-------------|
+| Generic server startup | Start any MCP server by script path |
+| Tool proxying | Expose MCP tools via HTTP for cucumber tests |
+| JSON-RPC handling | Parse and forward tool calls to MCP server |
+| Gherkin introspection | Return feature-format descriptions of capabilities |
+| Process management | Handle server lifecycle (start/stop/restart) |
+| Port allocation | Auto-select available ports |
+
+### Test Step Bindings
+
+```gherkin
+Given an MCP server is running at "path/to/server.ts"
+When I call tool "echo" with message "hello"
+Then the response should contain "hello"
+
+Given an MCP server "echo-server" is running
+When I list all tools
+Then I should see tools "echo", "ping", "describe"
+```
+
+### HTTP Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/mcp` | POST | JSON-RPC tool call |
+| `/tools` | GET | List available tools |
+| `/describe` | GET | Gherkin feature description |
+| `/health` | GET | Server health check |
+
+## Implementation Notes
+
+### Files to Create
+
+- `.opencode/skills/mcp-test-harness/harness.ts` - Main harness class
+- `.opencode/skills/mcp-test-harness/server.ts` - HTTP wrapper
+- `.opencode/skills/mcp-test-harness/steps.ts` - Cucumber step definitions
+- `.opencode/skills/mcp-test-harness/mcp-test-harness.feature` - Feature tests
+
+### Integration
+
+- Use existing skill structure (`.opencode/skills/mcp-test-harness/`)
+- Register in `registry.json`
+- Follow test harness pattern from `knock-knock/test/`
+
+## Acceptance Criteria
+
+- [ ] Can start echo-mcp server via cucumber Given step
+- [ ] Can call any MCP tool via HTTP endpoint
+- [ ] Can list all available tools
+- [ ] Can get Gherkin description of server capabilities
+- [ ] Server auto-stops after test scenarios
+- [ ] Works with both stdio and HTTP MCP servers
+
+## Example Usage
+
+```gherkin
+Feature: Echo MCP via Test Harness
+  As a tester
+  I want to test MCP servers generically
+  So I can verify tool behavior without manual setup
+
+  Scenario: Call echo tool
+    Given an MCP server "echo" is running at "mcp-servers/echo-server.ts"
+    When I call tool "echo" with message "Hello World"
+    Then the response should contain "Hello World"
+
+  Scenario: List tools
+    Given an MCP server "echo" is running at "mcp-servers/echo-server.ts"
+    When I list all available tools
+    Then I should see tool "echo"
+    And I should see tool "ping"
+    And I should see tool "describe"
+
+  Scenario: Get Gherkin description
+    Given an MCP server "echo" is running at "mcp-servers/echo-server.ts"
+    When I get the Gherkin description
+    Then the response should contain "Feature: Echo MCP Server"
+```
+
+## See Also
+
+- `.opencode/skills/knock-knock/test/knock-knock.steps.ts` - Current inline server pattern
+- `mcp-servers/echo-server.ts` - Example MCP server
+- `tests/skills/echo-mcp.feature` - Existing echo-mcp tests

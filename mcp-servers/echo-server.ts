@@ -8,6 +8,28 @@ import os, { cpus, hostname, platform, arch, uptime } from 'node:os';
 
 let PORT = process.env.PORT || 3000;
 
+// Knock-knock key storage
+const knockKnockKeys: Record<string, any> = {
+  "default-key": {
+    name: "Default Access",
+    permissions: {
+      mcp_tools: ["*"],
+      agents: ["*"],
+      session: { max_active: 5, duration_minutes: 480 },
+      read_only: false,
+    },
+  },
+  "readonly-key": {
+    name: "Read Only Access",
+    permissions: {
+      mcp_tools: ["echo"],
+      agents: [],
+      session: { max_active: 3, duration_minutes: 60 },
+      read_only: true,
+    },
+  },
+};
+
 // Parse CLI arguments
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
@@ -15,6 +37,25 @@ for (let i = 0; i < args.length; i++) {
     const portArg = args[i + 1];
     if (portArg) {
       PORT = parseInt(portArg, 10);
+    }
+  }
+  // --key <name>:<tools>:<readonly> format: --key debug:echo,ping,system_info:false
+  if (args[i] === '--key' && i + 1 < args.length) {
+    const keyArg = args[i + 1];
+    if (keyArg) {
+      const parts = keyArg.split(':');
+      const keyName = parts[0] || 'custom';
+      const tools = parts[1] || 'echo';
+      const ro = parts[2] === 'true';
+      knockKnockKeys[keyName] = {
+        name: keyName,
+        permissions: {
+          mcp_tools: tools.split(','),
+          agents: [],
+          session: { max_active: 3, duration_minutes: 120 },
+          read_only: ro,
+        },
+      };
     }
   }
 }
@@ -97,6 +138,19 @@ async function handleListTools() {
         description: 'Returns runtime information: hostname, PID, cwd, port, mode, and endpoint URL.',
         inputSchema: { type: 'object', properties: {} },
       },
+      {
+        name: 'knock_knock',
+        description: 'Remote discovery via knock-knock joke protocol. Returns "Who\'s there?" if no args, "[who] who?" if only "who" provided, or full intro in Gherkin/JSON if all args provided. Use "key" parameter to authenticate.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            who: { type: 'string', description: 'The "who\'s there?" response (e.g., "Session link")' },
+            punchline: { type: 'string', description: 'The joke punchline (e.g., "Link-edy link link!")' },
+            format: { type: 'string', enum: ['gherkin', 'json'], description: 'Response format: gherkin or json' },
+            key: { type: 'string', description: 'API key for authentication (grants permissions)' },
+          },
+        },
+      },
     ],
   };
 }
@@ -131,13 +185,127 @@ async function handleCallTool(name: string, args: Record<string, unknown>) {
       uptime_seconds: os.uptime(),
     }, null, 2) }] };
   }
+  if (name === 'knock_knock') {
+    const who = (args.who as string) || '';
+    const punchline = (args.punchline as string) || '';
+    const format = (args.format as string) || 'gherkin';
+    const key = (args.key as string) || '';
+    
+    // Look up key permissions
+    let keyPermissions: any = null;
+    let keyName: string | null = null;
+    if (key && knockKnockKeys[key]) {
+      const keyData = knockKnockKeys[key];
+      keyPermissions = keyData.permissions;
+      keyName = keyData.name;
+    }
+    
+    // Filter capabilities based on key permissions
+    let allowedTools = ['echo', 'ping', 'kitchen_sink', 'describe', 'system_info', 'knock_knock'];
+    let readOnly = false;
+    let sessionDuration = 480;
+    
+    if (keyPermissions) {
+      if (keyPermissions.mcp_tools) {
+        allowedTools = keyPermissions.mcp_tools.includes("*") 
+          ? allowedTools 
+          : keyPermissions.mcp_tools;
+      }
+      if (keyPermissions.read_only !== undefined) {
+        readOnly = keyPermissions.read_only;
+      }
+      if (keyPermissions.session?.duration_minutes) {
+        sessionDuration = keyPermissions.session.duration_minutes;
+      }
+    }
+    
+    let response: string;
+    
+    if (!who) {
+      // Step 1: "Who's there?"
+      response = "Who's there?";
+    } else if (!punchline) {
+      // Step 2: "[who] who?"
+      response = `${who} who?`;
+    } else {
+      // Step 3: Full intro
+      if (format === 'json') {
+        const intro: Record<string, any> = {
+          knock: { setup: who, punchline },
+          remote: {
+            name: 'echo-mcp-server',
+            url: `http://${HOSTNAME}:${PORT}`,
+            uptime_seconds: Math.floor(os.uptime()),
+            version: '1.0.0'
+          },
+          allowed: {
+            mcp_tools: allowedTools,
+            agents: keyPermissions?.agents || ['*'],
+            read_only: readOnly
+          },
+          welcome: `${punchline} Welcome to echo-mcp-server!`
+        };
+        
+        if (key) {
+          intro.granted = {
+            key,
+            key_name: keyName || 'Unknown',
+            permissions: keyPermissions || { note: 'No key provided - full access' }
+          };
+        }
+        
+        response = JSON.stringify(intro, null, 2);
+      } else {
+        const keyInfo = key ? `
+  Scenario: Access granted
+    Given key "${key}" was provided
+    And key name is "${keyName || 'Unknown'}"
+    Then access is granted with:
+      - MCP tools: ${allowedTools.join(', ')}
+      - Read only: ${readOnly}
+      - Max duration: ${sessionDuration} minutes` : '';
+        
+        response = `Feature: Echo MCP Server Introduction
+  This server introduces itself via knock-knock protocol
+
+  Scenario: The knock-knock exchange
+    Given echo-mcp-server waits at http://${HOSTNAME}:${PORT}
+    When you knock with "${who}"
+    And deliver punchline "${punchline}"
+    Then prepare for introduction
+
+  Scenario: Server identity
+    Given this server echoes with love
+    And uptime is ${Math.floor(os.uptime())} seconds
+    When introduced
+    Then know that "echo-mcp-server" is its name
+
+  Scenario: Capabilities
+    Given this server provides echo tool
+    And ping tool returns pong
+    And kitchen_sink returns complex data
+    And describe returns Gherkin
+    And system_info returns runtime metadata
+    And knock_knock handles discovery
+    Then use any tool as needed${keyInfo}
+
+  Scenario: Final punchline
+    Given you asked "${who} who?"
+    Then hear: "${punchline} Welcome to echo-mcp-server!"`;
+      }
+    }
+    
+    return { content: [{ type: 'text', text: response }] };
+  }
   throw new Error(`Unknown tool: ${name}`);
 }
 
 // Create HTTP server for remote MCP
 const server = createServer(async (req, res) => {
+  const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+  
   // Health check endpoint
-  if (req.url === '/health') {
+  if (url.pathname === '/health') {
     res.writeHead(200, { 
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*'
@@ -153,7 +321,120 @@ const server = createServer(async (req, res) => {
     }));
     return;
   }
+  
+  // Knock-knock endpoint for remote discovery
+  if (url.pathname === '/knock-knock' && req.method === 'GET') {
+    const who = url.searchParams.get('who') || '';
+    const punchline = url.searchParams.get('punchline') || '';
+    const format = url.searchParams.get('format') || 'gherkin';
+    const key = url.searchParams.get('key') || '';
+    
+    // Look up key permissions
+    let keyPermissions: any = null;
+    let keyName: string | null = null;
+    if (key && knockKnockKeys[key]) {
+      const keyData = knockKnockKeys[key];
+      keyPermissions = keyData.permissions;
+      keyName = keyData.name;
+    }
+    
+    // Filter capabilities based on key permissions
+    let allowedTools = ['echo', 'ping', 'kitchen_sink', 'describe', 'system_info', 'knock_knock'];
+    let readOnly = false;
+    let sessionDuration = 480;
+    
+    if (keyPermissions) {
+      if (keyPermissions.mcp_tools) {
+        allowedTools = keyPermissions.mcp_tools.includes("*") 
+          ? allowedTools 
+          : keyPermissions.mcp_tools;
+      }
+      if (keyPermissions.read_only !== undefined) {
+        readOnly = keyPermissions.read_only;
+      }
+      if (keyPermissions.session?.duration_minutes) {
+        sessionDuration = keyPermissions.session.duration_minutes;
+      }
+    }
+    
+    let response: string;
+    
+    if (!who) {
+      response = "Who's there?";
+    } else if (!punchline) {
+      response = `${who} who?`;
+    } else {
+      if (format === 'json') {
+        const intro: Record<string, any> = {
+          knock: { setup: who, punchline },
+          remote: {
+            name: 'echo-mcp-server',
+            url: `http://${HOSTNAME}:${PORT}`,
+            uptime_seconds: Math.floor(os.uptime()),
+            version: '1.0.0'
+          },
+          allowed: {
+            mcp_tools: allowedTools,
+            agents: keyPermissions?.agents || ['*'],
+            read_only: readOnly
+          },
+          welcome: `${punchline} Welcome to echo-mcp-server!`
+        };
+        
+        if (key) {
+          intro.granted = {
+            key,
+            key_name: keyName || 'Unknown',
+            permissions: keyPermissions || { note: 'No key provided - full access' }
+          };
+        }
+        
+        response = JSON.stringify(intro, null, 2);
+      } else {
+        const keyInfo = key ? `
+  Scenario: Access granted
+    Given key "${key}" was provided
+    And key name is "${keyName || 'Unknown'}"
+    Then access is granted with:
+      - MCP tools: ${allowedTools.join(', ')}
+      - Read only: ${readOnly}
+      - Max duration: ${sessionDuration} minutes` : '';
+        
+        response = `Feature: Echo MCP Server Introduction
+  This server introduces itself via knock-knock protocol
 
+  Scenario: The knock-knock exchange
+    Given echo-mcp-server waits at http://${HOSTNAME}:${PORT}
+    When you knock with "${who}"
+    And deliver punchline "${punchline}"
+    Then prepare for introduction
+
+  Scenario: Server identity
+    Given this server echoes with love
+    And uptime is ${Math.floor(os.uptime())} seconds
+    When introduced
+    Then know that "echo-mcp-server" is its name
+
+  Scenario: Capabilities
+    Given this server provides echo tool
+    And ping tool returns pong
+    And kitchen_sink returns complex data
+    And describe returns Gherkin
+    And system_info returns runtime metadata
+    And knock_knock handles discovery
+    Then use any tool as needed${keyInfo}
+
+  Scenario: Final punchline
+    Given you asked "${who} who?"
+    Then hear: "${punchline} Welcome to echo-mcp-server!"`;
+      }
+    }
+    
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end(response);
+    return;
+  }
+  
   // MCP endpoint - handle JSON-RPC requests
   if (req.url === '/mcp' && req.method === 'POST') {
     let body = '';

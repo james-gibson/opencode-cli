@@ -60,6 +60,21 @@ function isProcessRunning(pid: number): boolean {
   }
 }
 
+// Spawn backlog browser in background
+function startBacklogBrowser(): ReturnType<typeof spawn> | null {
+  try {
+    const proc = spawn("npx", ["backlog", "browser"], {
+      stdio: "inherit",
+      detached: false,
+    });
+    console.log(`[BACKLOG] Browser started (PID: ${proc.pid})`);
+    return proc;
+  } catch (err: any) {
+    console.log(`[BACKLOG] Failed to start: ${err.message}`);
+    return null;
+  }
+}
+
 // Health check for local MCP HTTP server
 async function checkLocalMcpHealth(url: string): Promise<boolean> {
   try {
@@ -281,6 +296,256 @@ function buildMcpConfig(
   return mcpConfig;
 }
 
+// Join tracking for session sharing
+interface JoinEvent {
+  sessionId: string;
+  timestamp: string;
+  remoteAddr: string;
+  userAgent: string;
+}
+const JOIN_EVENTS: JoinEvent[] = [];
+
+async function startJoinServer(port: number = 7000) {
+  const http = await import("http");
+  
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url || "/", `http://localhost:${port}`);
+    const pathParts = url.pathname.split("/").filter(Boolean);
+    
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    
+    if (pathParts[0] === "join" && pathParts[1]) {
+      const sessionId = pathParts[1];
+      const config = initializeConfig();
+      const session = config.sessions.find(s => s.id === sessionId);
+      
+      const joinEvent: JoinEvent = {
+        sessionId,
+        timestamp: new Date().toISOString(),
+        remoteAddr: req.socket.remoteAddress || "unknown",
+        userAgent: req.headers["user-agent"] || "unknown",
+      };
+      JOIN_EVENTS.push(joinEvent);
+      
+      console.log(`[JOIN] Session '${sessionId}' accessed by ${joinEvent.remoteAddr}`);
+      
+      if (session) {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({
+          success: true,
+          session: { id: session.id, title: session.title, projectId: session.projectId, serverName: session.serverName },
+          joinedAt: joinEvent.timestamp,
+        }));
+      } else {
+        res.writeHead(404, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({
+          success: false, error: "Session not found", sessionId,
+          availableSessions: config.sessions.map(s => s.id),
+        }));
+      }
+      return;
+    }
+    
+    if (pathParts[0] === "sessions" && req.method === "GET") {
+      const config = initializeConfig();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ sessions: config.sessions, count: config.sessions.length }));
+      return;
+    }
+    
+    if (pathParts[0] === "joins" && req.method === "GET") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ events: JOIN_EVENTS, count: JOIN_EVENTS.length }));
+      return;
+    }
+    
+    if (url.pathname === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: "ok", service: "opencode-prototype" }));
+      return;
+    }
+    
+    // Knock-knock remote discovery endpoint
+    if (url.pathname === "/knock-knock" && req.method === "GET") {
+      const callbackUrl = url.searchParams.get("callback-url") || url.searchParams.get("callbackUrl");
+      const who = url.searchParams.get("who") || "";
+      const punchline = url.searchParams.get("punchline") || "";
+      const session = url.searchParams.get("session") || "";
+      const format = url.searchParams.get("format") || "gherkin";
+      const key = url.searchParams.get("key") || "";
+      const config = initializeConfig();
+      
+      // Look up key permissions
+      let keyPermissions: any = null;
+      let keyName: string | null = null;
+      if (key && config.knock_knock_keys && config.knock_knock_keys[key]) {
+        const keyData = config.knock_knock_keys[key];
+        keyPermissions = keyData.permissions;
+        keyName = keyData.name;
+      }
+      
+      let response: string;
+      
+      if (!who) {
+        // Step 1: "Who's there?"
+        response = "Who's there?";
+      } else if (!punchline) {
+        // Step 2: "[who] who?"
+        response = `${who} who?`;
+      } else {
+        // Step 3: Full intro
+        const serverName = config.defaults?.serverName || "opencode-server";
+        
+        // Filter capabilities based on key permissions
+        let allowedTools = ["mcp", "sessions", "join", "skills", "share"];
+        let readOnly = false;
+        let sessionMax = 5;
+        let sessionDuration = 480;
+        
+        if (keyPermissions) {
+          if (keyPermissions.mcp_tools) {
+            allowedTools = keyPermissions.mcp_tools.includes("*") 
+              ? allowedTools 
+              : keyPermissions.mcp_tools;
+          }
+          if (keyPermissions.read_only !== undefined) {
+            readOnly = keyPermissions.read_only;
+          }
+          if (keyPermissions.session) {
+            if (keyPermissions.session.max_active) {
+              sessionMax = keyPermissions.session.max_active;
+            }
+            if (keyPermissions.session.duration_minutes) {
+              sessionDuration = keyPermissions.session.duration_minutes;
+            }
+          }
+        }
+        
+        if (format === "json") {
+          const intro: Record<string, any> = {
+            knock: { setup: who, punchline },
+            remote: {
+              name: serverName,
+              url: `http://localhost:${port}`,
+              uptime_seconds: Math.floor(process.uptime()),
+              version: "1.0.0"
+            },
+            resources: {
+              sessions: config.sessions.length,
+              projects: config.projects.length
+            },
+            allowed: {
+              mcp_tools: allowedTools,
+              agents: keyPermissions?.agents || ["*"],
+              read_only: readOnly
+            },
+            session: session ? {
+              id: session,
+              join_url: `http://localhost:${port}/join/${session}`,
+              max_duration_minutes: sessionDuration,
+              read_only: readOnly
+            } : null,
+            welcome: `${punchline} Welcome to ${serverName}!`
+          };
+          
+          if (key) {
+            intro.granted = {
+              key,
+              key_name: keyName || "Unknown",
+              permissions: keyPermissions || { note: "No key provided - full access" }
+            };
+          }
+          
+          response = JSON.stringify(intro, null, 2);
+        } else {
+          // Gherkin format
+          const keyInfo = key ? `
+  Scenario: Access granted
+    Given key "${key}" was provided
+    And key name is "${keyName || "Unknown"}"
+    Then access is granted with:
+      - MCP tools: ${allowedTools.join(", ")}
+      - Read only: ${readOnly}
+      - Max sessions: ${sessionMax}
+      - Max duration: ${sessionDuration} minutes` : "";
+          
+          response = `Feature: Remote Self-Introduction
+  This remote introduces itself with pride
+
+  Scenario: The knock-knock exchange
+    Given remote "${serverName}" waits at http://localhost:${port}
+    When you knock with "${who}"
+    And deliver punchline "${punchline}"
+    ${session ? `And session "${session}" is provided` : ''}
+    Then prepare for introduction
+
+  Scenario: Remote identity
+    Given this remote runs with love
+    And uptime is ${Math.floor(process.uptime())} seconds
+    When introduced
+    Then know that "${serverName}" is its name
+
+  Scenario: Resources available
+    Given ${config.sessions.length} session(s) are active
+    And ${config.projects.length} project(s) are registered
+    Then feel free to collaborate
+
+  Scenario: Capabilities
+    Given MCP tool support is enabled
+    And session sharing works
+    And join links function
+    Then collaboration awaits you${keyInfo}
+
+  Scenario: Final punchline
+    Given you asked "${who} who?"
+    Then hear: "${punchline} Welcome to ${serverName}!"
+    ${session ? `And session ${session} is ready at http://localhost:${port}/join/${session}` : ''}`;
+        }
+        
+        // If callbackUrl provided, POST the response there
+        if (callbackUrl) {
+          const fetch = (await import("node-fetch")).default;
+          try {
+            await fetch(callbackUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ format, intro: response })
+            });
+          } catch {
+            // Callback failed, but still return response to caller
+          }
+        }
+      }
+      
+      res.writeHead(200, { "Content-Type": "text/plain" });
+      res.end(response);
+      return;
+    }
+    
+    res.writeHead(404);
+    res.end("Not found");
+  });
+  
+  return new Promise<void>((resolve) => {
+    server.listen(port, () => {
+      console.log(`[JOIN SERVER] Running on port ${port}`);
+      console.log(`  - GET /join/:sessionId  -> Join a session`);
+      console.log(`  - GET /sessions        -> List sessions`);
+      console.log(`  - GET /joins           -> View join events`);
+      console.log(`  - GET /knock-knock     -> Remote discovery (knock-knock!)`);
+      resolve();
+    });
+  });
+}
+
 async function startStagingServer(): Promise<void> {
   console.log("=== Starting STAGING server (port 7001) ===\n");
 
@@ -308,6 +573,10 @@ async function startStagingServer(): Promise<void> {
       console.log(`Project: ${m.projectName} (${m.root})`);
       console.log(`  Scripts: ${Object.keys(m.scripts).join(", ")}`);
     }
+
+    // Start backlog browser in background
+    console.log("\n--- Starting Backlog Browser ---");
+    startBacklogBrowser();
 
     const opencodeUrl = `http://127.0.0.1:${STAGING_PORT}`;
 
@@ -377,6 +646,10 @@ async function startDevServer(): Promise<void> {
       console.log(`Project: ${m.projectName} (${m.root})`);
       console.log(`  Scripts: ${Object.keys(m.scripts).join(", ")}`);
     }
+
+    // Start backlog browser in background
+    console.log("\n--- Starting Backlog Browser ---");
+    startBacklogBrowser();
 
     const opencodeUrl = `http://127.0.0.1:${DEV_PORT}`;
 
@@ -570,6 +843,10 @@ async function startDevServer(): Promise<void> {
       }
     }, 30000);
 
+    // Start join server for session sharing/tracking
+    const JOIN_SERVER_PORT = 7006;
+    await startJoinServer(JOIN_SERVER_PORT);
+
     // Keep process running
     process.on("SIGINT", () => {
       console.log("\nShutting down...");
@@ -715,6 +992,15 @@ async function shareSession() {
 }
 
 async function main() {
+  const mode = process.argv[2];
+  
+  if (mode === "join-server") {
+    // Standalone join server (for tracking joins)
+    const port = parseInt(process.argv[3] || "7000", 10);
+    await startJoinServer(port);
+    return;
+  }
+  
   try {
     await startServer();
   } catch (error) {

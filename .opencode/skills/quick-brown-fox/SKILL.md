@@ -147,6 +147,12 @@ The demo script shows:
 3. Honeypot triggers are logged
 4. Hash integrity verification works
 
+## Testing
+
+- **Automated harness**: `tests/skills/quick-brown-fox.feature` + `tests/skills/quick-brown-fox.steps.ts` cover each resolver mode (primary, redacted, honeypot, integrity).
+- **Execution**: `npx cucumber-js tests/skills/quick-brown-fox.feature --require tests/skills/quick-brown-fox.steps.ts` verifies the demo output for every resolver mode.
+- **Standards**: These tests satisfy `.opencode/context/core/standards/skill-testing-requirements.md`, ensuring a harness, Gherkin scenarios, and documented coverage for this skill.
+
 ---
 
 ## Acceptance Criteria Demonstrated

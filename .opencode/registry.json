@@ -704,6 +704,63 @@
         ],
         "dependencies": [],
         "category": "demonstration"
+      },
+      {
+        "id": "skill:knock-knock",
+        "name": "Knock-Knock Skill",
+        "type": "skill",
+        "path": ".opencode/skills/knock-knock/SKILL.md",
+        "description": "Remote discovery via knock-knock joke protocol - introduces remotes in Gherkin or JSON format with session-ready join links",
+        "personality": {
+          "style": "playful",
+          "communication": "jocular",
+          "focus": "discovery"
+        },
+        "tags": [
+          "skill",
+          "discovery",
+          "remote",
+          "joke",
+          "introduction",
+          "session"
+        ],
+        "commands": [
+          {
+            "name": "knock",
+            "path": ".opencode/skills/knock-knock/knock.sh",
+            "description": "Perform knock-knock discovery against a remote server"
+          }
+        ],
+        "dependencies": [],
+        "category": "openagents-repo"
+      },
+      {
+        "id": "skill:mcp-test-harness",
+        "name": "MCP Test Harness",
+        "type": "skill",
+        "path": ".opencode/skills/mcp-test-harness/SKILL.md",
+        "description": "Generic MCP test harness for cucumber tests - starts any MCP server and exposes tools via HTTP for testing",
+        "personality": {
+          "style": "utilitarian",
+          "communication": "direct",
+          "focus": "testing"
+        },
+        "tags": [
+          "skill",
+          "mcp",
+          "test",
+          "harness",
+          "cucumber"
+        ],
+        "commands": [
+          {
+            "name": "start",
+            "path": ".opencode/skills/mcp-test-harness/harness.ts",
+            "description": "Start MCP server with test harness"
+          }
+        ],
+        "dependencies": [],
+        "category": "testing"
       }
     ]
   },
