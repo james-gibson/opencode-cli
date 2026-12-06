@@ -25,16 +25,19 @@
       "name": "opencode-cli",
       "root": "/Users/james/src/prototypes/opencode-cli",
       "scripts": {
-        "build": "tsc",
-        "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
-        "server": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js",
-        "server:dev": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js dev",
-        "server:staging": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js staging",
+        "build": "tsc --build --force && node scripts/copy-port-config.mjs",
+        "start": "node --import ./polyfill-fetch.mjs ./bin/ocd.mjs",
+        "server": "node --import ./polyfill-fetch.mjs dist/prototype-server.js",
+        "server:dev": "node --import ./polyfill-fetch.mjs dist/prototype-server.js dev",
+        "server:staging": "node --import ./polyfill-fetch.mjs dist/prototype-server.js staging",
         "typecheck": "tsc --noEmit",
-        "validate": "node scripts/validate-repo.ts",
+        "validate": "node dist/scripts/validate-repo.js",
         "check-deps": "node scripts/check-context-deps.cjs",
         "test": "jest",
-        "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts"
+        "test:cli-sh": "tsx tests/cli/cli-sh.test.ts",
+        "test:pricing": "tsx tests/pricing/payload-builder.test.ts && tsx tests/pricing/renderers.test.tsx && tsx .opencode/skills/task-management/scripts/pricing-service.test.ts",
+        "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature tests/integration/mcp-bridge.feature tests/integration/mcp-skill-aggregation.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts --require tests/integration/mcp-bridge.steps.ts --require tests/integration/mcp-skill-aggregation.steps.ts",
+        "test:mcp-aggregation": "npx tsx tests/integration/mcp-skill-aggregation.test.ts"
       }
     },
     {
@@ -164,6 +167,328 @@
         "environment": "production",
         "severity": "high"
       }
+    },
+    {
+      "id": "ses_2f6624349ffeh6RUgq6gj5ldD0",
+      "title": "Project: unknown (main) [DEV]",
+      "serverName": "dev",
+      "projectId": "unknown",
+      "createdAt": "2026-03-20T05:00:25.714Z"
+    },
+    {
+      "id": "stg_1773986436700_lqruy2",
+      "title": "Staging Session (3/20/2026, 12:00:36 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:00:36.700Z"
+    },
+    {
+      "id": "stg_1773986454022_1lvdyq",
+      "title": "Staging Session (3/20/2026, 12:00:53 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:00:54.022Z"
+    },
+    {
+      "id": "stg_1773986469500_9m3gtw",
+      "title": "Staging Session (3/20/2026, 12:01:09 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:01:09.501Z"
+    },
+    {
+      "id": "stg_1773986501550_5j1ncl",
+      "title": "Staging Session (3/20/2026, 12:01:41 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:01:41.550Z"
+    },
+    {
+      "id": "stg_1773987164565_fpkzbt",
+      "title": "Staging Session (3/20/2026, 12:12:44 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:12:44.566Z"
+    },
+    {
+      "id": "stg_1773987588442_fd0ila",
+      "title": "Staging Session (3/20/2026, 12:19:48 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:19:48.442Z"
+    },
+    {
+      "id": "stg_1773987618785_qzia4l",
+      "title": "Staging Session (3/20/2026, 12:20:18 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:20:18.785Z"
+    },
+    {
+      "id": "stg_1773987666157_ymqd0w",
+      "title": "Staging Session (3/20/2026, 12:21:06 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:21:06.157Z"
+    },
+    {
+      "id": "stg_1773987721714_ycotrd",
+      "title": "Staging Session (3/20/2026, 12:22:01 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:22:01.715Z"
+    },
+    {
+      "id": "stg_1773987764933_a5f08e",
+      "title": "Staging Session (3/20/2026, 12:22:44 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:22:44.933Z"
+    },
+    {
+      "id": "stg_1773987796954_zh91pb",
+      "title": "Staging Session (3/20/2026, 12:23:16 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:23:16.954Z"
+    },
+    {
+      "id": "stg_1773987872525_j3nhvp",
+      "title": "Staging Session (3/20/2026, 12:24:32 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:24:32.525Z"
+    },
+    {
+      "id": "stg_1773987917368_g2fhnp",
+      "title": "Staging Session (3/20/2026, 12:25:17 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:25:17.368Z"
+    },
+    {
+      "id": "stg_1773987968967_3rsk28",
+      "title": "Staging Session (3/20/2026, 12:26:08 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:26:08.967Z"
+    },
+    {
+      "id": "stg_1773988008053_bwzz4g",
+      "title": "Staging Session (3/20/2026, 12:26:48 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:26:48.053Z"
+    },
+    {
+      "id": "stg_1773988042823_lakjk8",
+      "title": "Staging Session (3/20/2026, 12:27:22 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:27:22.823Z"
+    },
+    {
+      "id": "stg_1773988101614_e6x5pl",
+      "title": "Staging Session (3/20/2026, 12:28:21 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:28:21.614Z"
+    },
+    {
+      "id": "stg_1773988129417_kivb85",
+      "title": "Staging Session (3/20/2026, 12:28:49 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:28:49.417Z"
+    },
+    {
+      "id": "stg_1773988761864_0ekgo0",
+      "title": "Staging Session (3/20/2026, 12:39:21 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:39:21.864Z"
+    },
+    {
+      "id": "stg_1773989409098_zdx2aw",
+      "title": "Staging Session (3/20/2026, 12:50:09 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:50:09.098Z"
+    },
+    {
+      "id": "stg_1773989481700_uem4jc",
+      "title": "Staging Session (3/20/2026, 12:51:21 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T06:51:21.700Z"
+    },
+    {
+      "id": "stg_1773990142839_9qrn2g",
+      "title": "Staging Session (3/20/2026, 1:02:22 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:02:22.839Z"
+    },
+    {
+      "id": "stg_1773990286399_d4nzjt",
+      "title": "Staging Session (3/20/2026, 1:04:46 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:04:46.399Z"
+    },
+    {
+      "id": "stg_1773990311966_fd5pko",
+      "title": "Staging Session (3/20/2026, 1:05:11 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:05:11.966Z"
+    },
+    {
+      "id": "stg_1773990341663_ee4a8f",
+      "title": "Staging Session (3/20/2026, 1:05:41 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:05:41.663Z"
+    },
+    {
+      "id": "stg_1773990377962_zje4bb",
+      "title": "Staging Session (3/20/2026, 1:06:17 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:06:17.962Z"
+    },
+    {
+      "id": "stg_1773991145734_80zqdg",
+      "title": "Staging Session (3/20/2026, 1:19:05 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:19:05.738Z"
+    },
+    {
+      "id": "stg_1773991161130_s8zhsk",
+      "title": "Staging Session (3/20/2026, 1:19:21 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:19:21.130Z"
+    },
+    {
+      "id": "stg_1773991176526_dmnmnj",
+      "title": "Staging Session (3/20/2026, 1:19:36 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T07:19:36.527Z"
+    },
+    {
+      "id": "ses_2f5e08045ffex1gEkqjB7zBqI6",
+      "title": "Project: unknown (main) [DEV]",
+      "serverName": "dev",
+      "projectId": "unknown",
+      "createdAt": "2026-03-20T07:22:09.670Z"
+    },
+    {
+      "id": "ses_2f5d62aa5ffesk0pQpBrKLYpPl",
+      "title": "Project: unknown (main) [DEV]",
+      "serverName": "dev",
+      "projectId": "unknown",
+      "createdAt": "2026-03-20T07:33:26.970Z"
+    },
+    {
+      "id": "ses_2f46dd3a9ffe58mxpLwcg97ZJ9",
+      "title": "Project: unknown (main) [DEV]",
+      "serverName": "dev",
+      "projectId": "unknown",
+      "createdAt": "2026-03-20T12:41:18.376Z"
+    },
+    {
+      "id": "ses_2f4609c2dffeB0lY11ZLBQ1Kb6",
+      "title": "Project: unknown (main) [DEV]",
+      "serverName": "dev",
+      "projectId": "unknown",
+      "createdAt": "2026-03-20T12:55:44.535Z"
+    },
+    {
+      "id": "stg_1774021088278_dwxymc",
+      "title": "Staging Session (3/20/2026, 9:38:08 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T15:38:08.278Z"
+    },
+    {
+      "id": "stg_1774022964366_duv0s8",
+      "title": "Staging Session (3/20/2026, 10:09:24 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T16:09:24.366Z"
+    },
+    {
+      "id": "stg_1774023130523_iy5ynw",
+      "title": "Staging Session (3/20/2026, 10:12:10 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T16:12:10.523Z"
+    },
+    {
+      "id": "stg_1774026995603_6l5x8d",
+      "title": "Staging Session (3/20/2026, 11:16:35 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T17:16:35.603Z"
+    },
+    {
+      "id": "stg_1774027106106_303fbr",
+      "title": "Staging Session (3/20/2026, 11:18:26 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T17:18:26.106Z"
+    },
+    {
+      "id": "stg_1774027367618_8mym8a",
+      "title": "Staging Session (3/20/2026, 11:22:47 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T17:22:47.618Z"
+    },
+    {
+      "id": "stg_1774027395506_bscze2",
+      "title": "Staging Session (3/20/2026, 11:23:15 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T17:23:15.506Z"
+    },
+    {
+      "id": "stg_1774027533334_9las0f",
+      "title": "Staging Session (3/20/2026, 11:25:33 AM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-20T17:25:33.334Z"
+    },
+    {
+      "id": "stg_1774156002344_3jcc7q",
+      "title": "Staging Session (3/21/2026, 11:06:42 PM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-22T05:06:42.344Z"
+    },
+    {
+      "id": "stg_1774156484917_qs1vsb",
+      "title": "Staging Session (3/21/2026, 11:14:44 PM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-22T05:14:44.917Z"
+    },
+    {
+      "id": "stg_1774414297997_ioy0f0",
+      "title": "Staging Session (3/24/2026, 10:51:37 PM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-25T04:51:37.997Z"
+    },
+    {
+      "id": "stg_1774414517121_9fr9s7",
+      "title": "Staging Session (3/24/2026, 10:55:17 PM)",
+      "serverName": "staging",
+      "projectId": "my-simple-app",
+      "createdAt": "2026-03-25T04:55:17.121Z"
     }
   ],
   "mcps": [
@@ -277,7 +602,7 @@
     "projectName": "default"
   },
   "metadata": {
-    "lastUpdated": "2026-03-17T19:02:02.912Z",
+    "lastUpdated": "2026-03-25T04:55:17.121Z",
     "autoUpdate": true
   }
 }

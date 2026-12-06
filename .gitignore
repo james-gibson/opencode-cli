@@ -6,4 +6,8 @@ dist
 .env
 .env.local
 .env.*.local
+**/.env
 
+# OS noise
+.DS_Store
+**/.DS_Store

@@ -7,13 +7,14 @@
     "ocd": "./bin/ocd.mjs"
   },
   "exports": {
-    ".": "./src/cli.ts",
-    "./skills": "./src/skills.ts",
-    "./pricing": "./src/pricing/index.ts"
+    ".": "./dist/src/cli.js",
+    "./skills": "./dist/src/skills.js",
+    "./pricing": "./dist/src/pricing/index.js"
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "dist"
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
@@ -29,17 +30,19 @@
     "node": ">=20.6.0"
   },
   "scripts": {
-    "build": "tsc",
-    "start": "OPENCODE_SERVER_PASSWORD=42 node ./bin/ocd.mjs",
-    "server": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js",
-    "server:dev": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js dev",
-    "server:staging": "OPENCODE_SERVER_PASSWORD=42 node --require ./polyfill-fetch.cjs prototype-server.js staging",
+    "build": "tsc --build --force && node scripts/copy-port-config.mjs",
+    "start": "node --import ./polyfill-fetch.mjs ./bin/ocd.mjs",
+    "server": "node --import ./polyfill-fetch.mjs dist/prototype-server.js",
+    "server:dev": "node --import ./polyfill-fetch.mjs dist/prototype-server.js dev",
+    "server:staging": "node --import ./polyfill-fetch.mjs dist/prototype-server.js staging",
     "typecheck": "tsc --noEmit",
-    "validate": "node scripts/validate-repo.ts",
+    "validate": "node dist/scripts/validate-repo.js",
     "check-deps": "node scripts/check-context-deps.cjs",
     "test": "jest",
+    "test:cli-sh": "tsx tests/cli/cli-sh.test.ts",
     "test:pricing": "tsx tests/pricing/payload-builder.test.ts && tsx tests/pricing/renderers.test.tsx && tsx .opencode/skills/task-management/scripts/pricing-service.test.ts",
-    "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts"
+    "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature tests/integration/mcp-bridge.feature tests/integration/mcp-skill-aggregation.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts --require tests/integration/mcp-bridge.steps.ts --require tests/integration/mcp-skill-aggregation.steps.ts",
+    "test:mcp-aggregation": "npx tsx tests/integration/mcp-skill-aggregation.test.ts"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^11.0.0",

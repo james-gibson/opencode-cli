@@ -4,7 +4,7 @@ Feature: Knock-Knock Remote Discovery
   So I can learn about their capabilities in a fun way
 
   Background:
-    Given a remote server is running on port 7005
+    Given a remote server is running on port 7015
 
   Scenario: Initiate knock-knock - get "Who's there?"
     Given I send a GET request to "/knock-knock"
@@ -134,7 +134,7 @@ Feature: Knock-Knock Remote Discovery
 
   Scenario: knock.sh script performs full exchange
     Given the knock.sh script exists
-    When I run knock.sh against localhost:7005
+    When I run knock.sh against localhost:7015
     Then it outputs "Knock knock"
     And it outputs "Who's there?"
     And it outputs "Session link"

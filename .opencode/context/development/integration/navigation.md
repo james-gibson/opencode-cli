@@ -1,10 +1,10 @@
-<!-- Context: development/integration | Priority: high | Version: 1.1 | Updated: 2026-03-17 -->
+<!-- Context: development/integration | Priority: high | Version: 1.2 | Updated: 2026-03-19 -->
 
 # Integration Navigation
 
 **Purpose**: Integration contracts and shared payload behavior for connected systems.
 
-**Last Updated**: 2026-03-17
+**Last Updated**: 2026-03-19
 
 ---
 
@@ -14,6 +14,7 @@
 | File | Description | Priority |
 |------|-------------|----------|
 | `lookup/pricing-response-payload.md` | Multi-host pricing payload contract | high |
+| `lookup/openai-pricing-spot-token-model.md` | Durable pricing scan and parsing notes | medium |
 
 ### Concepts / Examples / Guides / Errors
 | Folder | Status |
@@ -29,7 +30,8 @@
 
 **For pricing payload or renderer work**:
 1. Load `lookup/pricing-response-payload.md`
-2. Follow the linked implementation files in `src/pricing/` and `mcp-wrapper.ts`
+2. Load `lookup/openai-pricing-spot-token-model.md` when you need pricing facts or parser selectors
+3. Follow the linked implementation files in `src/pricing/` and `mcp-wrapper.ts`
 
 ---
 

@@ -38,6 +38,8 @@ OpenCode CLI is a TypeScript-based tool that manages OpenCode local/remote serve
 | Component | Path | Purpose |
 |-----------|------|---------|
 | Config Manager | `src/config-manager.ts` | Manages projects, servers, sessions, MCP configurations |
+| Port Config | `src/port-config.ts` + `src/port-config.json` | Single source of truth for server/MCP/auxiliary ports, health paths and discovery order |
+| Runtime Servers | `src/runtime/` | Prototype server, MCP wrapper, control MCP and echo server implementations |
 | Demo Script | `scripts/demo-config-manager.ts` | Demonstrates config at 5 complexity levels |
 | Validation Script | `scripts/validate-repo.ts` | Validates repository consistency |
 | Registry | `.opencode/registry.json` | Central component registry |
@@ -405,11 +407,20 @@ The agents managed by OpenCode CLI can interact with Backlog.md (read tasks, upd
 opencode-cli/
 ├── src/
 │   ├── config-manager.ts      # Configuration management
-│   └── cli.ts                # CLI entry point
+│   ├── cli.ts                # CLI entry point
+│   ├── port-config.ts        # Typed port/discovery config loader
+│   ├── port-config.json      # Port registry (copied into dist at build)
+│   └── runtime/              # Server + MCP runtime implementations
 ├── scripts/
 │   ├── demo-config-manager.ts # Demo script
 │   ├── validate-repo.ts      # Validation script
-│   └── check-context-deps.cjs # Context dependency analyzer
+│   ├── check-context-deps.cjs # Context dependency analyzer
+│   ├── copy-port-config.mjs  # Copies port-config.json next to compiled output
+│   └── count-to-ten.sh       # Minimal script used by CLI integration tests
+├── tests/
+│   ├── cli/                  # cli.sh integration tests
+│   ├── runtime/              # server/CLI runtime tests
+│   └── integration/          # MCP bridge + skill aggregation features
 ├── .opencode/
 │   ├── registry.json          # Component registry
 │   ├── config.json           # Runtime config
@@ -420,9 +431,10 @@ opencode-cli/
 │   ├── context/             # Context files (169)
 │   ├── docs/                # Documentation
 │   └── demo-configs/        # Demo outputs (8 files)
-├── mcp-wrapper.ts            # MCP wrapper for project tools
-├── control-mcp-wrapper.ts    # Control MCP for dynamic registration
-├── prototype-server.ts       # Dev/staging server
+├── polyfill-fetch.mjs        # node-fetch polyfill for @opencode-ai/sdk (load first)
+├── mcp-wrapper.ts            # Compatibility entrypoint for MCP wrapper
+├── control-mcp-wrapper.ts    # Compatibility entrypoint for control MCP
+├── prototype-server.ts       # Compatibility entrypoint for dev/staging server
 ├── cli.sh                   # Main CLI launcher
 └── AGENTS.md                # This file
 ```
@@ -436,7 +448,10 @@ opencode-cli/
 - Registry-based component tracking
 - Profile-based feature organization
 - Agent personality system for differentiated behavior
-- MCP wrappers for project integration (`mcp-wrapper.ts`, `control-mcp-wrapper.ts`)
+- Runtime implementations live under `src/runtime/`; root `.ts` files are compatibility entrypoints
+- Ports and discovery hosts are declared once in `src/port-config.json`; import them from `src/port-config.ts` instead of hardcoding a port. `scripts/copy-port-config.mjs` copies the JSON beside the compiled output
+- Integration tests live in `tests/`: `cli/` (shell launcher), `runtime/` (server lifecycle), and `integration/` (Gherkin features — `mcp-bridge`, `mcp-skill-aggregation`)
+- `polyfill-fetch.mjs` must load before any `@opencode-ai/sdk` import; it installs `node-fetch` as `fetch`/`Headers`/`Request`/`Response`
 - Commands registered in registry.json with executable scripts in `scripts/`
 - TypeScript compilation validated - all errors fixed
 
@@ -445,12 +460,14 @@ opencode-cli/
 | Script | Purpose |
 |--------|---------|
 | `cli.sh` | Main CLI launcher (sets working directory, API key) |
-| `prototype-server.ts` | Development/staging server with MCP integration |
-| `mcp-wrapper.ts` | MCP wrapper for per-project tool access |
-| `control-mcp-wrapper.ts` | Control MCP for dynamic MCP registration |
+| `src/runtime/prototype-server.ts` | Development/staging server with MCP integration |
+| `src/runtime/mcp-wrapper.ts` | MCP wrapper for per-project tool access |
+| `src/runtime/control-mcp-wrapper.ts` | Control MCP for dynamic MCP registration |
 | `scripts/validate-repo.ts` | Registry and repository validation |
 | `scripts/demo-config-manager.ts` | Config manager demo |
 | `scripts/check-context-deps.cjs` | Context dependency analyzer |
+| `scripts/copy-port-config.mjs` | Copies `src/port-config.json` into `dist/` after compilation |
+| `polyfill-fetch.mjs` | Preload shim that installs `node-fetch` as the global fetch stack |
 
 ## Running Commands
 
@@ -497,4 +514,3 @@ node scripts/check-context-deps.cjs
 
 - [task-management](.opencode/skills/task-management/SKILL.md) - Task CLI for tracking subtasks
 - [context7](.opencode/skills/context7/SKILL.md) - Documentation retrieval via Context7 API
-

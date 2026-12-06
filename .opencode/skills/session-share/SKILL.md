@@ -81,13 +81,13 @@ To join this session from another machine:
 ### Share to Local Server
 
 ```bash
-$ bash .opencode/skills/session-share/share.sh http://localhost:7005
+$ bash .opencode/skills/session-share/share.sh http://localhost:7015
 
 Session: Development Work
 Session ID: dev_session_123
 
 Join command:
-  ./cli.sh --port 7005 --session dev_session_123
+  ./cli.sh --port 7015 --session dev_session_123
 ```
 
 ### Share Specific Session
@@ -165,6 +165,8 @@ npx tsx prototype-server.ts share
 # With custom server URL
 npx tsx prototype-server.ts share http://your-server:7000
 ```
+
+Local launcher port defaults are centralized in `src/port-config.json`, so examples should follow those values.
 
 ---
 

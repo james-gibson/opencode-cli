@@ -12,6 +12,11 @@ import {
   type Skill,
   type ToolDefinition,
 } from "./skills.js";
+import {
+  getLocalPortStatuses,
+  REMOTE_SERVER_URL,
+  STATUS_DISPLAY_HOST,
+} from "./port-config.js";
 
 /* ═══════════════════════════════════════════════════════════════
    Configuration — every instance gets a unique ID so multiple
@@ -22,7 +27,7 @@ const ROOT_DIR = cwd();
 const BASE_URL =
   process.env.OPENCODE_URL ??
   process.argv.find((a) => a.startsWith("--url="))?.split("=")[1] ??
-  "http://192.168.1.30:7000";
+  REMOTE_SERVER_URL;
 const INSTANCE_ID = `ocd_${pid}_${randomUUID().slice(0, 8)}`;
 
 /* ═══════════════════════════════════════════════════════════════
@@ -277,6 +282,15 @@ const commands: Record<string, Command> = {
       fmt.log(`  root     : ${ROOT_DIR}`);
       fmt.log(`  server   : ${BASE_URL}`);
       fmt.log(`  skills   : ${skills.length}`);
+      const portStatuses = await getLocalPortStatuses();
+      if (portStatuses.length > 0) {
+        fmt.log("  ports    :");
+        for (const portStatus of portStatuses) {
+          fmt.log(
+            `    - ${portStatus.label.padEnd(16)} ${STATUS_DISPLAY_HOST}:${portStatus.port} ${portStatus.reachable ? "reachable" : "unreachable"}`,
+          );
+        }
+      }
       fmt.log("");
 
       if (!activeClient) {
@@ -385,8 +399,9 @@ const commands: Record<string, Command> = {
         fmt.log(`  ${full.padEnd(pad + 4)} ${cmd.desc}`);
       }
       fmt.log(
-        `\nEnvironment:\n  OPENCODE_URL   Server URL (default http://localhost:4096)\n`,
+        `\nEnvironment:\n  OPENCODE_URL   Server URL (default ${REMOTE_SERVER_URL})\n`,
       );
+      fmt.log("Port defaults are loaded from src/port-config.json\n");
     },
   },
 };

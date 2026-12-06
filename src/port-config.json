@@ -1,0 +1,72 @@
+{
+  "defaultCliServerPort": 7001,
+  "remoteServerUrl": "http://192.168.1.30:7000",
+  "backlogBrowserStartPort": 6420,
+  "backlogBrowserPortCount": 10,
+  "localProbeHosts": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "statusProbeHost": "127.0.0.1",
+  "statusDisplayHost": "localhost",
+  "networkDiscoveryHosts": [
+    "opencode.local",
+    "opencode-dev.local",
+    "opencode-staging.local"
+  ],
+  "ports": {
+    "stagingServer": {
+      "label": "Staging OpenCode",
+      "port": 7001,
+      "healthPath": "/health",
+      "kind": "server",
+      "modes": ["staging"],
+      "cliCandidate": true
+    },
+    "devServer": {
+      "label": "Dev OpenCode",
+      "port": 7015,
+      "healthPath": "/health",
+      "kind": "server",
+      "modes": ["dev"],
+      "cliCandidate": true
+    },
+    "standardMcp": {
+      "label": "Standard MCP",
+      "port": 7002,
+      "healthPath": "/health",
+      "kind": "mcp",
+      "modes": []
+    },
+    "sensitiveMcp": {
+      "label": "Sensitive MCP",
+      "port": 7003,
+      "healthPath": "/health",
+      "kind": "mcp",
+      "modes": []
+    },
+    "joinServer": {
+      "label": "Session Join",
+      "port": 7006,
+      "healthPath": "/health",
+      "kind": "auxiliary",
+      "modes": ["dev", "join-server"]
+    },
+    "mcpManager": {
+      "label": "MCP Manager",
+      "port": 7007,
+      "healthPath": "/mcp",
+      "kind": "auxiliary",
+      "modes": ["staging", "dev"]
+    },
+    "controlMcp": {
+      "label": "Control MCP",
+      "port": 7018,
+      "healthPath": "/health",
+      "kind": "mcp",
+      "modes": ["dev"]
+    }
+  },
+  "cliDiscoveryOrder": ["stagingServer", "devServer"],
+  "statusOrder": ["stagingServer", "devServer", "joinServer", "controlMcp"]
+}

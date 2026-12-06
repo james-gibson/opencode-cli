@@ -406,10 +406,10 @@ The prototype server has a built-in `/knock-knock` endpoint:
 
 ```bash
 npx tsx prototype-server.ts dev
-# Server starts on port 7005
+# Server starts on port 7015
 
 # Then knock:
-curl http://localhost:7005/knock-knock
+curl http://localhost:7015/knock-knock
 ```
 
 ### With Echo MCP Server
