@@ -44,8 +44,16 @@
     "test:cucumber": "cucumber-js tests/integration/tv-episode-agent.feature tests/integration/setup-verification.feature tests/integration/mcp-bridge.feature tests/integration/mcp-skill-aggregation.feature --require tests/integration/tv-episode-agent.steps.ts --require tests/integration/setup-verification.steps.ts --require tests/integration/mcp-bridge.steps.ts --require tests/integration/mcp-skill-aggregation.steps.ts",
     "test:mcp-aggregation": "npx tsx tests/integration/mcp-skill-aggregation.test.ts"
   },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1",
+    "uuid": "^11.1.1",
+    "@cucumber/cucumber": {
+      "semver": "^7.8.6"
+    }
+  },
   "devDependencies": {
-    "@cucumber/cucumber": "^11.0.0",
+    "@cucumber/cucumber": "^13.3.0",
     "@cucumber/pretty-formatter": "^1.0.1",
     "@opencode-ai/sdk": "^1.2.24",
     "@types/node": "^20",
@@ -57,7 +65,7 @@
     "jest-config": "^29.7.0",
     "ts-jest": "^29.2.0",
     "ts-node": "^10.9.2",
-    "tsx": "^3.14.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
 }
